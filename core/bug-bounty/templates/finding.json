@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "id": "F-YYYYMMDDTHHMMSSZ-short-slug",
+  "status": "candidate",
+  "title": "Short technical title",
+  "asset": "https://app.example.com",
+  "endpoint": "/api/resource/123",
+  "method": "GET",
+  "parameter": "id",
+  "vuln_class": "idor",
+  "hypothesis": "The server authenticates but does not authorize object ownership.",
+  "reproduction": [
+    "Authenticate as TEST_USER_A and request the test object.",
+    "Authenticate as TEST_USER_B and request the same object."
+  ],
+  "expected": "403 for the non-owner.",
+  "actual": "200 with the other test account's object.",
+  "impact": "Cross-tenant read access.",
+  "confidence": "high",
+  "severity_estimate": "high",
+  "evidence": ["evidence/F-YYYYMMDDTHHMMSSZ-short-slug/request.http"],
+  "false_positive_risks": ["Shared fixture", "Cached response"],
+  "skills_used": [],
+  "created_at": "YYYY-MM-DDTHH:MM:SSZ"
+}

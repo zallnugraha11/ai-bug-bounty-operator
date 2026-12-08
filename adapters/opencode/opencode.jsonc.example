@@ -1,0 +1,10 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "hexstrike-ai": {
+      "type": "local",
+      "command": ["/usr/bin/hexstrike_mcp", "--server", "http://localhost:8888"],
+      "enabled": true
+    }
+  }
+}

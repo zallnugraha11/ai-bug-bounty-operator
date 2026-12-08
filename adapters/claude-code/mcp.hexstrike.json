@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "hexstrike-ai": {
+      "command": "/usr/bin/hexstrike_mcp",
+      "args": ["--server", "http://localhost:8888"]
+    }
+  }
+}

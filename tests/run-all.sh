@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Run every test suite. Nothing here touches a real target or the real HOME.
+set -uo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+FAILED=()
+
+run() { # run <label> <command...>
+  local label="$1"; shift
+  printf '\n===== %s =====\n' "$label"
+  if "$@"; then
+    printf 'OK    %s\n' "$label"
+  else
+    printf 'FAILED %s\n' "$label"
+    FAILED+=("$label")
+  fi
+}
+
+run "scope enforcement"   python3 -I "$REPO_ROOT/tests/scope/test_scope.py"
+run "integration"         python3 -I "$REPO_ROOT/tests/integration/test_workflow.py"
+run "adapters"            bash "$REPO_ROOT/tests/adapters/test_adapters.sh"
+run "installer"           bash "$REPO_ROOT/tests/installer/test_installer.sh"
+run "updater"             bash "$REPO_ROOT/tests/installer/test_updater.sh"
+run "secret scanner"      python3 -I "$REPO_ROOT/tests/security/test_secrets.py"
+run "syntax"              bash -c "for f in $REPO_ROOT/*.sh $REPO_ROOT/tests/*/*.sh; do bash -n \"\$f\" || exit 1; done"
+
+printf '\n=================================\n'
+if ((${#FAILED[@]})); then
+  printf 'SUITES FAILED: %s\n' "${FAILED[*]}"
+  exit 1
+fi
+printf 'ALL SUITES PASSED\n'

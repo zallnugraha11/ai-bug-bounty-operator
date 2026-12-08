@@ -1,0 +1,10 @@
+aaf00305536b9e161ce26f95851d2a4d036515cb28cad2a4e3b60245ac27103d  core/skills/application-model-builder/SKILL.md
+cdb745e2e30f96c6e80a1d584b60844c44c40e9eee14eaa75d3989836bda1bb7  core/skills/attack-path-builder/SKILL.md
+c891cea92dad9cf28e2a703c644d100b55849e7b509adef158c247df49ce6c65  core/skills/domain-scoped-hunting/SKILL.md
+5ba056b01205a7b1fa3edce4ff2d63678532a56fe8225bf63023fa7dd919810f  core/skills/evidence-hygiene/SKILL.md
+f0a57a29195358cdf385647c3c2f367224315641a205cb7eeaae07d4b735c494  core/skills/hunt-api-misconfig/SKILL.md
+5fa57db1a392a9a3d178f158cc1f6043575c820f3410ec64cc23820f24d1539c  core/skills/hunt-business-logic/SKILL.md
+15bc72395e46319842c68fe97395c21af3d46d64e7a4fe804a1855c60ab376d5  core/skills/hunt-jwt-crypto/SKILL.md
+d267afc5cfce13dde9ba841fad27870664d786f605bc342f54cc6312433ca0b1  core/skills/hunt-shadow-api/SKILL.md
+37757dbfa0767471d5a5dc943a242a166b0803ed7fbdac13a5c118daf43fdf8e  core/skills/hunt-sqli/SKILL.md
+0c2dd934fbb0a8e6d238981730d9c935504d7461f39b52a676b5ad14ee9b29c9  core/skills/hunt-subdomain/SKILL.md

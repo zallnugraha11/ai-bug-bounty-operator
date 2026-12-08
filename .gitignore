@@ -1,0 +1,100 @@
+# --- Credentials and authentication state (never commit) -------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+id_ecdsa*
+id_dsa*
+.netrc
+.authinfo
+*credentials*.json
+*cookies*.txt
+cookies.json
+auth.json
+session.json
+storage-state.json
+state.json
+.hackerone/
+hackerone-session*
+*.har
+
+# --- Target-specific research data (stays on the operator's machine) -------
+# Program workspaces hold policy copies, recon output, evidence and reports.
+# Only the reusable template is committed.
+**/.bug-bounty-operator/
+**/workspace.json
+**/scope/policy.md
+**/scope/raw-*.html
+**/scope/program-intelligence.json
+**/scope/in-scope.txt
+**/scope/out-of-scope.txt
+# Ignore engagement output directory *contents* rather than the directories
+# themselves: git cannot re-include a file whose parent directory is excluded, so
+# directory-level rules would also swallow the shipped workspace template.
+**/recon/*
+**/attack-surface/*
+**/testing/*
+**/findings/*
+**/evidence/*
+**/reports/*
+**/artifacts/*
+**/.omop/*
+**/results/*
+# Keep the empty-directory markers the template ships with.
+!**/.gitkeep
+
+# --- Personal and local configuration -------------------------------------
+AGENTS.local.md
+CLAUDE.local.md
+*.local.md
+opencode.json
+opencode.json.bak
+opencode.jsonc.local
+.mcp.json.local
+.local/
+*.backup
+*.bak
+*.orig
+*.rej
+~*
+
+# --- Backups produced by this project's scripts ---------------------------
+**/backups/
+**/*.tar.gz
+**/*.tgz
+
+# --- Editor and OS noise ---------------------------------------------------
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Language and build artifacts -----------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+node_modules/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.log
+logs/
+dist/
+build/
+
+# --- Test output -----------------------------------------------------------
+/tmp/
+*.tmp
+.coverage

@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/opencode/schemas/program-intelligence.schema.json",
+  "title": "HackerOne Program Intelligence",
+  "description": "Policy-derived scope manifest for an authorized HackerOne engagement.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "program",
+    "policy",
+    "scope",
+    "testing_rules",
+    "rate_limits",
+    "extracted_at",
+    "confidence",
+    "unknowns"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "program": {
+      "type": "object",
+      "required": ["handle", "name", "url"],
+      "properties": {
+        "handle": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "url": { "type": "string", "format": "uri" },
+        "policy_url": { "type": "string", "format": "uri" },
+        "state": { "type": "string" },
+        "safe_harbor": { "type": ["boolean", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "policy": {
+      "type": "object",
+      "required": ["source_url", "retrieved_at", "sha256", "text_path"],
+      "properties": {
+        "source_url": { "type": "string", "format": "uri" },
+        "retrieved_at": { "type": "string", "format": "date-time" },
+        "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+        "text_path": { "type": "string" },
+        "raw_path": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "scope": {
+      "type": "object",
+      "required": ["in_scope", "out_of_scope"],
+      "properties": {
+        "in_scope": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/asset" }
+        },
+        "out_of_scope": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/asset" }
+        }
+      },
+      "additionalProperties": true
+    },
+    "testing_rules": {
+      "type": "object",
+      "required": [
+        "automated_testing",
+        "brute_force",
+        "dos",
+        "social_engineering",
+        "physical",
+        "file_upload",
+        "data_access"
+      ],
+      "properties": {
+        "automated_testing": { "$ref": "#/$defs/rule" },
+        "brute_force": { "$ref": "#/$defs/rule" },
+        "dos": { "$ref": "#/$defs/rule" },
+        "social_engineering": { "$ref": "#/$defs/rule" },
+        "physical": { "$ref": "#/$defs/rule" },
+        "file_upload": { "$ref": "#/$defs/rule" },
+        "data_access": { "$ref": "#/$defs/rule" },
+        "required_headers": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "test_account_required": { "type": ["boolean", "null"] },
+        "prior_notification_required": { "type": ["boolean", "null"] },
+        "notes": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": true
+    },
+    "rate_limits": {
+      "type": "object",
+      "required": ["requests_per_second", "max_concurrency", "source"],
+      "properties": {
+        "requests_per_second": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 },
+        "max_concurrency": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "source": { "type": "string", "enum": ["policy", "default", "stricter"] },
+        "notes": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "credentials": {
+      "type": "object",
+      "required": ["required", "types", "notes"],
+      "properties": {
+        "required": { "type": ["boolean", "null"] },
+        "types": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "notes": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "extracted_at": { "type": "string", "format": "date-time" },
+    "confidence": { "type": "string", "enum": ["high", "medium", "low"] },
+    "unknowns": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "sources": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "rule": {
+      "type": "string",
+      "enum": ["allowed", "restricted", "prohibited", "unknown"]
+    },
+    "asset": {
+      "type": "object",
+      "required": ["value", "type"],
+      "properties": {
+        "value": { "type": "string", "minLength": 1 },
+        "type": {
+          "type": "string",
+          "enum": ["domain", "wildcard", "url", "ip", "cidr", "api", "mobile", "source", "hardware", "other"]
+        },
+        "notes": { "type": "string" },
+        "allowed_methods": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "disallowed_methods": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

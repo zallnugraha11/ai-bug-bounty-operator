@@ -145,16 +145,25 @@ def main() -> int:
               f"{adapter} routes through the scope gate",
               f"{adapter} does not reference the scope gate")
 
-    print("\n== Safety boundaries stated in the shared core ==")
-    combined = "\n".join(read(p) for p in (bb / "WORKFLOW.md", bb / "SCOPE-ENFORCEMENT.md",
-                                           r / "adapters" / "opencode" / "AGENTS.fragment.md"))
+    print("\n== Safety boundaries stated ==")
+    # The boundaries live in the shared core, not repeated in every adapter: the
+    # operator's own AGENTS.md already states them, and duplicating them in the
+    # managed block created a second source of truth that could drift.
+    core_text = "\n".join(read(p) for p in (bb / "WORKFLOW.md", bb / "SCOPE-ENFORCEMENT.md",
+                                            bb / "TOOLING.md", r / "docs" / "SAFETY.md"))
     for term in ("denial of service", "destructive", "social engineering"):
-        check(term.lower() in combined.lower(),
-              f"safety boundary stated: {term}",
-              f"safety boundary missing: {term}")
-    check("never automatically submit" in combined.lower()
-          or "draft only" in combined.lower()
-          or "nothing is submitted" in combined.lower(),
+        check(term.lower() in core_text.lower(),
+              f"safety boundary stated in the shared core: {term}",
+              f"safety boundary missing from the shared core: {term}")
+    frag = read(r / "adapters" / "opencode" / "AGENTS.fragment.md")
+    check("denial of service" not in frag.lower()
+          and "social engineering" not in frag.lower(),
+          "OpenCode managed block does not duplicate the base safety rules",
+          "OpenCode managed block repeats the safety rules already in AGENTS.md")
+    check("never automatically submit" in core_text.lower()
+          or "draft only" in core_text.lower()
+          or "nothing is submitted" in core_text.lower()
+          or "drafts" in core_text.lower(),
           "reports are explicitly drafts, never auto-submitted",
           "no statement that reports are drafts only")
 

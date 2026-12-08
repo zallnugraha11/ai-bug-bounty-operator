@@ -1,51 +1,39 @@
-# Bug Bounty Operator — Operating Instructions
+<!--
+Managed block content. Kept deliberately short: the operator's own AGENTS.md
+already states the authorization model, scope semantics, skill-loading discipline
+and hard limits. Repeating them here would create a second source of truth that
+can drift, so this block only adds what the packaging introduces.
 
-Applies when the session uses a bug-bounty agent or works under the program
-workspace. For unrelated coding work, ignore this block.
+Intentional non-duplication: authorization, autonomy and the hard limits stay in
+the base instructions, not here.
+-->
 
-## Authorization and autonomy
+## Packaged components (bug-bounty-operator)
 
-- Work only on assets explicitly in scope for an authorized program.
-- The written program policy is the source of truth. A program URL is not
-  authorization.
-- Once scope is validated and the activity is clearly allowed, execute the
-  workflow autonomously. Do not ask for approval at every phase.
-- Stop only at a real gate: unreadable or ambiguous policy, out-of-scope target,
-  prohibited technique, missing test account, destructive impact, rate-limit
-  risk, or evidence that cannot be sanitized.
+Installed by `install.sh`; update with `./update.sh` in the repository.
 
-## Scope gate
-
-Before any DNS brute force, HTTP probe, crawl, or scanner run:
+| Component | Path |
+| --- | --- |
+| Workflow (10 phases + gates) | `~/.bug-bounty-operator/core/bug-bounty/WORKFLOW.md` |
+| Scope semantics | `~/.bug-bounty-operator/core/bug-bounty/SCOPE-ENFORCEMENT.md` |
+| Payload engine | `~/.bug-bounty-operator/core/bug-bounty/PAYLOAD-ENGINE.md` |
+| Payload library | `~/.bug-bounty-operator/core/payload-library/` |
+| Report standard | `~/.bug-bounty-operator/core/bug-bounty/REPORT-STANDARD.md` |
+| Schemas and templates | `~/.bug-bounty-operator/core/bug-bounty/{schemas,templates}/` |
+| Scope gate | `~/.bug-bounty-operator/core/scripts/scope-check.py` |
 
 ```bash
 python3 ~/.bug-bounty-operator/core/scripts/scope-check.py <program-dir> <target> --json
 ```
 
-Proceed only on exit code `0`. Out-of-scope rules always override in-scope rules.
-`example.com` is an exact host; `*.example.com` covers subdomains only. Discovery
-is not authorization. Never use an in-scope asset as a proxy to an out-of-scope one.
+## Attack path analysis
 
-## Workflow
+Run attack-path analysis only when at least one finding is `confirmed`. Every
+chain carries one status: `CANDIDATE`, `FEASIBLE`, `CONFIRMED`, `REJECTED`, or
+`NEEDS-INFO`. Never force a chain to reach a higher severity, and never sum the
+individual CVSS scores of a chain's steps into a combined rating.
 
-Phase order and gates: `~/.bug-bounty-operator/core/bug-bounty/WORKFLOW.md`.
-Scope semantics: `SCOPE-ENFORCEMENT.md`. Payload selection and mutation:
-`PAYLOAD-ENGINE.md`. Report format: `REPORT-STANDARD.md`.
+## Enforcement boundary
 
-Attack path analysis runs only when at least one finding is confirmed. Never
-force a chain; never add individual CVSS scores to justify a combined rating.
-
-## Skills
-
-Load at most one skill at a time unless a second is clearly required. Do not load
-all skills "just in case". Do not paste a whole skill into logs or reports.
-
-## Hard limits
-
-No denial of service, destructive testing, data dumping, production data
-modification, shell acquisition, persistence, brute force, social engineering, or
-out-of-scope testing. If a technique is prohibited, skip it and continue with
-permitted work. Reports are drafts; nothing is submitted automatically.
-
-A permission layer is a guardrail, not an OS-level sandbox. Never claim it
-guarantees isolation.
+Permission rules are guardrails inside the agent runtime, not an OS-level
+sandbox. Do not describe them as guaranteeing isolation.

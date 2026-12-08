@@ -15,7 +15,11 @@ TH="$WORK/home"       # fake HOME
 
 echo "== Fixture =="
 mkdir -p "$TH"
-cp -a "$REPO_ROOT" "$SRC"
+# Copy the working tree only: the fixture needs its own history, so the real
+# repository's .git must not come along (a copied history makes the first commit
+# a no-op and the fixture unusable).
+mkdir -p "$SRC"
+tar -C "$REPO_ROOT" --exclude=.git -cf - . | tar -C "$SRC" -xf -
 git -C "$SRC" init -q -b main
 git -C "$SRC" config user.email "test@example.invalid"
 git -C "$SRC" config user.name "test"

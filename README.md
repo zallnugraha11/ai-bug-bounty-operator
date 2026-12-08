@@ -83,6 +83,7 @@ Helper commands, once installed:
 ./doctor.sh --scope-tests
 tests/run-all.sh
 ./uninstall.sh         # removes only what this project installed
+./install.sh --no-workspace   # install without touching the workspace
 ```
 
 `update.sh` detects files you edited by hand (recorded hashes) and leaves them

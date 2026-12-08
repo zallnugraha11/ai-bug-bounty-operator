@@ -44,11 +44,16 @@ Usage: ./install.sh [options]
   --install-deps    Attempt to install missing system dependencies (opt-in)
   --skip PATH       Do not overwrite PATH (repeatable; used by update.sh to keep
                     files the operator edited by hand)
+  --no-workspace    Leave the program workspace completely untouched: do not
+                    scaffold bin/ or _template/. The helper scripts are still
+                    installed in the shared core, so the workflow can call them
+                    from ~/.bug-bounty-operator/core/scripts/ instead.
   -h, --help        Show this help
 EOF
 }
 
 SKIP_LIST=()
+NO_WORKSPACE=0
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -60,6 +65,7 @@ while [[ $# -gt 0 ]]; do
     --no-hexstrike) HEXSTRIKE=0; shift ;;
     --install-deps) INSTALL_DEPS=1; shift ;;
     --skip)      SKIP_LIST+=("${2:-}"); shift 2 ;;
+    --no-workspace) NO_WORKSPACE=1; shift ;;
     -h|--help)   usage; exit 0 ;;
     *)           usage >&2; die "unknown argument: $1" ;;
   esac
@@ -244,14 +250,19 @@ install_core() {
   if [[ $DRY_RUN -eq 0 ]]; then chmod +x "$(core_scripts_dir)"/*.py "$(core_scripts_dir)"/*.sh 2>/dev/null || true; fi
 
   # Workspace scaffolder template + helper commands: additive only.
-  if [[ -d "$REPO_ROOT/core/workspace-template" ]]; then
-    run mkdir -p "${WORKSPACE}"
-    install_tree "$REPO_ROOT/core/workspace-template" "${WORKSPACE}/_template" core 1
-  fi
-  if [[ -d "${WORKSPACE}/bin" || $DRY_RUN -eq 0 ]]; then
-    run mkdir -p "${WORKSPACE}/bin"
-    install_tree "$REPO_ROOT/core/scripts" "${WORKSPACE}/bin" core 1
-    pass "helper commands available in ${WORKSPACE#"$TARGET_HOME"/}/bin"
+  if [[ $NO_WORKSPACE -eq 1 ]]; then
+    pass "--no-workspace: program workspace left untouched"
+    pass "helper commands stay available at ${STATE_DIR#"$TARGET_HOME"/}/core/scripts/"
+  else
+    if [[ -d "$REPO_ROOT/core/workspace-template" ]]; then
+      run mkdir -p "${WORKSPACE}"
+      install_tree "$REPO_ROOT/core/workspace-template" "${WORKSPACE}/_template" core 1
+    fi
+    if [[ -d "${WORKSPACE}/bin" || $DRY_RUN -eq 0 ]]; then
+      run mkdir -p "${WORKSPACE}/bin"
+      install_tree "$REPO_ROOT/core/scripts" "${WORKSPACE}/bin" core 1
+      pass "helper commands available in ${WORKSPACE#"$TARGET_HOME"/}/bin"
+    fi
   fi
   pass "shared core installed at ${STATE_DIR#"$TARGET_HOME"/}/core"
 }

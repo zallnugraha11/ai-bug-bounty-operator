@@ -32,6 +32,7 @@ Non-interactive:
 | `--no-hexstrike` | Do not reference the HexStrike MCP server |
 | `--install-deps` | Attempt to install missing system dependencies (opt-in) |
 | `--skip PATH` | Never overwrite PATH (used internally by `update.sh`) |
+| `--no-workspace` | Leave the program workspace completely untouched |
 
 ## What gets written where
 
@@ -50,6 +51,19 @@ Non-interactive:
 | `<workspace>/.mcp.json` | HexStrike MCP entry | only if absent |
 | `<workspace>/.github/copilot-instructions.md` | Copilot guidance | backed up, then replaced |
 | `<workspace>/bin/` and `<workspace>/_template/` | helper commands and skeleton | only when absent |
+
+With `--no-workspace`, nothing under the workspace is created or changed — no
+`bin/`, no `_template/`. The helper scripts are still installed in the shared
+core, so call them from there instead:
+
+```bash
+python3 ~/.bug-bounty-operator/core/scripts/scope-check.py <program-dir> <target> --json
+~/.bug-bounty-operator/core/scripts/new-program.sh <program-slug>
+```
+
+Use it when the workspace holds real engagement data you do not want an
+installer to touch. Without the flag, `bin/` and `_template/` are scaffolded
+(only when absent, never overwritten).
 
 The installer refuses to run if `--workspace` points outside the selected home.
 That guard exists because a leaked workspace path would write into (and on

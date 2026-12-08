@@ -123,5 +123,26 @@ fi
 rm -f /tmp/.bbo-guard.$$
 
 echo
+echo "== 9. --no-workspace leaves the workspace untouched =="
+WS_HOME="$(mktemp -d "${TMPDIR:-/tmp}/bbo-ws-XXXXXX")"
+mkdir -p "$WS_HOME/Documents/hunt/hackerone"
+printf '# operator notes\n' > "$WS_HOME/Documents/hunt/hackerone/notes.txt"
+WS="$WS_HOME/Documents/hunt/hackerone"
+ws_before="$(find "$WS" -type f | sort | xargs md5sum 2>/dev/null | md5sum)"
+if "$REPO_ROOT/install.sh" --home "$WS_HOME" --platform opencode --no-workspace >"$WS_HOME/.log" 2>&1; then
+  pass "--no-workspace install exit 0"
+else
+  fail "--no-workspace install failed"; sed 's/^/      /' "$WS_HOME/.log"
+fi
+ws_after="$(find "$WS" -type f | sort | xargs md5sum 2>/dev/null | md5sum)"
+[[ "$ws_before" == "$ws_after" ]] && pass "workspace untouched (no bin/, no _template/, notes intact)" \
+  || { fail "workspace was modified despite --no-workspace"; ls -laR "$WS" | sed 's/^/      /' | head -8; }
+assert_no_file "$WS/bin" "no workspace bin/ created"
+assert_no_file "$WS/_template" "no workspace _template/ created"
+assert_file "$WS_HOME/.bug-bounty-operator/core/scripts/scope-check.py" "helper scripts still installed in the shared core"
+assert_file "$WS_HOME/.config/opencode/agents/bug-bounty-operator.md" "agents still installed"
+rm -rf "$WS_HOME"
+
+echo
 printf 'RESULT  passed=%d failed=%d\n' "$PASS_N" "$FAIL_N"
 [[ $FAIL_N -eq 0 ]]

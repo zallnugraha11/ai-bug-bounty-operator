@@ -1,7 +1,7 @@
 # Global Operating Instructions
 
 These instructions apply when the session uses one of the bug-bounty agents or
-works under `~/Documents/hunt/hackerone/`. For unrelated coding work, ignore this
+works under `~/Documents/hackerone/`. For unrelated coding work, ignore this
 section and follow the project's own instructions.
 
 ## Authorization and autonomy
@@ -20,7 +20,7 @@ section and follow the project's own instructions.
 - Before any active request, DNS brute force, HTTP probe, crawl, or scanner, run:
 
   ```bash
-  python3 ~/Documents/hunt/hackerone/bin/scope-check.py <program-dir> <target> --json
+  python3 ~/.bug-bounty-operator/core/scripts/scope-check.py <program-dir> <target> --json
   ```
 
 - Proceed only on exit code `0`.
@@ -96,7 +96,7 @@ section and follow the project's own instructions.
 
 ## Workspace discipline
 
-- One directory per program: `~/Documents/hunt/hackerone/<program-slug>/`.
+- One directory per program: `~/Documents/hackerone/<program-slug>/`.
 - Never mix results from different programs.
 - Never overwrite previous results. Append logs; create timestamped finding IDs.
 - Use the structure:

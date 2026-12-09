@@ -94,8 +94,8 @@ scope**. Examples:
 Run before every active request, DNS brute force, HTTP probe, crawl, or scanner:
 
 ```bash
-python3 ~/Documents/hunt/hackerone/bin/scope-check.py \
-  ~/Documents/hunt/hackerone/<program-slug> \
+python3 ~/.bug-bounty-operator/core/scripts/scope-check.py \
+  ~/Documents/hackerone/<program-slug> \
   <target> --json
 ```
 

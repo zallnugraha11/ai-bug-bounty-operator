@@ -25,13 +25,25 @@ permissions:
     resource: "*"
     effect: deny
   - action: edit
+    resource: "~/Documents/hackerone/*"
+    effect: allow
+  - action: edit
     resource: "~/Documents/hunt/hackerone/*"
+    effect: allow
+  - action: edit
+    resource: "~/Documents/hackerone/**"
     effect: allow
   - action: edit
     resource: "~/Documents/hunt/hackerone/**"
     effect: allow
   - action: external_directory
+    resource: "~/Documents/hackerone/*"
+    effect: allow
+  - action: external_directory
     resource: "~/Documents/hunt/hackerone/*"
+    effect: allow
+  - action: external_directory
+    resource: "~/Documents/hackerone/**"
     effect: allow
   - action: external_directory
     resource: "~/Documents/hunt/hackerone/**"

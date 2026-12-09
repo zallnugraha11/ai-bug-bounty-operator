@@ -3,7 +3,7 @@
 Copy this directory with:
 
 ```bash
-~/Documents/hunt/hackerone/bin/new-program.sh <program-slug>
+~/.bug-bounty-operator/core/scripts/new-program.sh <program-slug>
 ```
 
 Do not fill this `_template` directory with real program data. It is the scaffold.

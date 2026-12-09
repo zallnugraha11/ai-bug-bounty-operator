@@ -7,7 +7,7 @@ CLI helpers, with no separate dashboard or backend.
 ## Quick start
 
 ```bash
-cd ~/Documents/hunt/hackerone
+cd ~/Documents/hackerone
 opencode --agent bug-bounty-operator
 ```
 
@@ -27,11 +27,11 @@ Run the full authorized workflow for https://hackerone.com/<program-handle>
 | Existing security skills | `~/.config/opencode/skills/` (unchanged) |
 | Payload library | `~/.config/opencode/payload-library/` |
 | Schemas and templates | `~/.config/opencode/bug-bounty/` |
-| Program workspaces | `~/Documents/hunt/hackerone/<program-slug>/` |
-| Scope gate | `~/Documents/hunt/hackerone/bin/scope-check.py` |
-| Workspace scaffolder | `~/Documents/hunt/hackerone/bin/new-program.sh` |
-| CVSS calculator | `~/Documents/hunt/hackerone/bin/cvss.py` |
-| Setup validator | `~/Documents/hunt/hackerone/bin/validate-setup.py` |
+| Program workspaces | `~/Documents/hackerone/<program-slug>/` |
+| Scope gate | `~/.bug-bounty-operator/core/scripts/scope-check.py` |
+| Workspace scaffolder | `~/.bug-bounty-operator/core/scripts/new-program.sh` |
+| CVSS calculator | `~/.bug-bounty-operator/core/scripts/cvss.py` |
+| Setup validator | `~/.bug-bounty-operator/core/scripts/validate-setup.py` |
 
 ## Safety model
 
@@ -46,7 +46,7 @@ Run the full authorized workflow for https://hackerone.com/<program-handle>
 ## Validation
 
 ```bash
-~/Documents/hunt/hackerone/bin/validate-setup.py
+~/.bug-bounty-operator/core/scripts/validate-setup.py
 ```
 
 This checks agent frontmatter, skill integrity against the pre-change checksum

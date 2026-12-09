@@ -12,13 +12,13 @@ Before every in-scope active request (including HexStrike MCP tool calls),
 acquire budget, perform the request, then record the response:
 
 ```bash
-python3 ~/Documents/hunt/hackerone/bin/rate-budget.py <program-dir> acquire '<url>' \
+python3 ~/.bug-bounty-operator/core/scripts/rate-budget.py <program-dir> acquire '<url>' \
   --agent recon --tool curl
 # exit 0 = allowed, 3 = defer/deny, 4 = policy/scope manifest error
 
 curl ...
 
-python3 ~/Documents/hunt/hackerone/bin/rate-budget.py <program-dir> record '<url>' \
+python3 ~/.bug-bounty-operator/core/scripts/rate-budget.py <program-dir> record '<url>' \
   --agent recon --tool curl --status 200
 ```
 
@@ -45,7 +45,7 @@ Confidence is transparent and does not replace proof. A candidate cannot be
 confirmed from status-code-only, reflection-only, or error-message-only signals.
 
 ```bash
-python3 ~/Documents/hunt/hackerone/bin/proof-validate.py <program-dir> F-example-001 --write --capsule
+python3 ~/.bug-bounty-operator/core/scripts/proof-validate.py <program-dir> F-example-001 --write --capsule
 ```
 
 ## Adaptive hypothesis engine
@@ -66,10 +66,10 @@ State file: `testing/hypothesis-board.json`. `prioritize` also refreshes the aut
 section of `testing/hypotheses.md`.
 
 ```bash
-python3 ~/Documents/hunt/hackerone/bin/hypothesis-engine.py <program-dir> observe \
+python3 ~/.bug-bounty-operator/core/scripts/hypothesis-engine.py <program-dir> observe \
   --note 'login API returns JWT' --source recon
-python3 ~/Documents/hunt/hackerone/bin/hypothesis-engine.py <program-dir> prioritize
-python3 ~/Documents/hunt/hackerone/bin/hypothesis-engine.py <program-dir> next --limit 3
-python3 ~/Documents/hunt/hackerone/bin/hypothesis-engine.py <program-dir> techniques H-abc123
+python3 ~/.bug-bounty-operator/core/scripts/hypothesis-engine.py <program-dir> prioritize
+python3 ~/.bug-bounty-operator/core/scripts/hypothesis-engine.py <program-dir> next --limit 3
+python3 ~/.bug-bounty-operator/core/scripts/hypothesis-engine.py <program-dir> techniques H-abc123
 ```
 

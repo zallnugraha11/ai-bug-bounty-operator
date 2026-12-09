@@ -44,7 +44,7 @@ usage() {
 Usage: ./install.sh [options]
 
   --platform LIST   opencode | claude-code | copilot | all   (default: prompt)
-  --workspace PATH  Program workspace root (default: ~/Documents/hunt/hackerone)
+  --workspace PATH  Program workspace root (default: ~/Documents/hackerone)
   --home PATH       Install into this HOME instead of $HOME (for testing)
   --dry-run         Print actions, change nothing
   --force           Reinstall files even when content is unchanged
@@ -86,8 +86,12 @@ done
 [[ -d "$TARGET_HOME" ]] || die "HOME does not exist: $TARGET_HOME"
 TARGET_HOME="$(cd "$TARGET_HOME" && pwd)"
 # The workspace must follow --home, otherwise a test or relocated install writes
-# into the operator's real engagement directory.
-[[ $WORKSPACE_EXPLICIT -eq 0 ]] && WORKSPACE="${TARGET_HOME}/Documents/hunt/hackerone"
+# into the operator's real engagement directory. The default is deliberately
+# neutral (~/Documents/hackerone): this project is public, so the default must
+# never assume a maintainer's personal folder layout (the historical
+# ~/Documents/hunt/hackerone). Existing installs keep their recorded workspace
+# from the manifest via update.sh; override anytime with --workspace.
+[[ $WORKSPACE_EXPLICIT -eq 0 ]] && WORKSPACE="${TARGET_HOME}/Documents/hackerone"
 [[ "$WORKSPACE" == /* ]] || WORKSPACE="${TARGET_HOME}/${WORKSPACE}"
 # Refuse to touch a workspace outside the selected home: that is almost always a
 # mistake, and it can delete engagement data on uninstall.

@@ -154,7 +154,7 @@ def scope_check(program_dir: Path, target: str) -> dict[str, Any]:
     """Fail-closed scope gate via the shared scope-check helper."""
     candidates = [
         program_dir.parent.parent / "bin" / "scope-check.py",
-        Path.home() / "Documents" / "hunt" / "hackerone" / "bin" / "scope-check.py",
+        Path.home() / "Documents" / "hackerone" / "bin" / "scope-check.py",
         Path.home() / ".bug-bounty-operator" / "core" / "scripts" / "scope-check.py",
     ]
     script = next((p for p in candidates if p.is_file()), None)

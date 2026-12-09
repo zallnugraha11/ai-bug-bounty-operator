@@ -33,7 +33,7 @@ manifest_of() { printf '%s/.bug-bounty-operator/manifest.tsv' "$1"; }
 meta_of() { # meta_of <home> <key>
   awk -F'\t' -v key="$2" '$1 == "# bbo_meta" && $2 == key { print $3; exit }' "$(manifest_of "$1")"
 }
-ws_of() { printf '%s/Documents/hunt/hackerone' "$1"; }
+ws_of() { printf '%s/Documents/hackerone' "$1"; }
 
 echo "== 1. Normal install creates the workspace as before =="
 H="$(new_home normal)"

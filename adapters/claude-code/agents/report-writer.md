@@ -72,7 +72,7 @@ Do not add marketing language, emojis, or generic filler. Do not paste raw scann
 - Do not inflate because the program pays more.
 
 ### CVSS Vector
-- Use `python3 ~/Documents/hunt/hackerone/bin/cvss.py '<vector>' --json`.
+- Use `python3 ~/.bug-bounty-operator/core/scripts/cvss.py '<vector>' --json`.
 - Explain each metric in one line.
 - If the vector depends on an unproven precondition, do not present it as definitive; mark it as an estimate.
 

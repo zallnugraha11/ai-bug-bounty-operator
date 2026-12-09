@@ -25,13 +25,25 @@ permissions:
     resource: "*"
     effect: deny
   - action: edit
+    resource: "~/Documents/hackerone/*"
+    effect: allow
+  - action: edit
     resource: "~/Documents/hunt/hackerone/*"
+    effect: allow
+  - action: edit
+    resource: "~/Documents/hackerone/**"
     effect: allow
   - action: edit
     resource: "~/Documents/hunt/hackerone/**"
     effect: allow
   - action: external_directory
+    resource: "~/Documents/hackerone/*"
+    effect: allow
+  - action: external_directory
     resource: "~/Documents/hunt/hackerone/*"
+    effect: allow
+  - action: external_directory
+    resource: "~/Documents/hackerone/**"
     effect: allow
   - action: external_directory
     resource: "~/Documents/hunt/hackerone/**"
@@ -156,8 +168,8 @@ Read:
 Before every active request:
 
 ```bash
-python3 ~/Documents/hunt/hackerone/bin/scope-check.py <program-dir> <target> --json
-python3 ~/Documents/hunt/hackerone/bin/rate-budget.py <program-dir> acquire '<target>' --agent validation --tool curl
+python3 ~/.bug-bounty-operator/core/scripts/scope-check.py <program-dir> <target> --json
+python3 ~/.bug-bounty-operator/core/scripts/rate-budget.py <program-dir> acquire '<target>' --agent validation --tool curl
 ```
 
 Stop on scope exit code `1` or `2`, or rate-budget exit code `3`/`4`. After each request, record the response with `rate-budget.py ... record`.
@@ -165,7 +177,7 @@ Stop on scope exit code `1` or `2`, or rate-budget exit code `3`/`4`. After each
 Run the proof-based validation engine before changing a candidate to `confirmed`:
 
 ```bash
-python3 ~/Documents/hunt/hackerone/bin/proof-validate.py <program-dir> <finding-id> --write --capsule
+python3 ~/.bug-bounty-operator/core/scripts/proof-validate.py <program-dir> <finding-id> --write --capsule
 ```
 
 Lifecycle: `CANDIDATE → BASELINE → REPRODUCED → ROOT_CAUSE_VERIFIED → IMPACT_VERIFIED → CONFIRMED / REJECTED / NEEDS_INFO`. Store check marks in `testing/validation-records/<finding-id>.json`. Confidence is not a substitute for proof.

@@ -179,7 +179,7 @@ These files must agree with the JSON. If they disagree, the JSON is authoritativ
 The scope gate is:
 
 ```bash
-python3 ~/Documents/hunt/hackerone/bin/scope-check.py <program-dir> <target> --json
+python3 ~/.bug-bounty-operator/core/scripts/scope-check.py <program-dir> <target> --json
 ```
 
 ## 6. Output contract

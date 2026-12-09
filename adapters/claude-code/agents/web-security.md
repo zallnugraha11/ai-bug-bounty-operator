@@ -22,8 +22,8 @@ Read:
 Test only web assets that pass the scope gate. Before every active request:
 
 ```bash
-python3 ~/Documents/hunt/hackerone/bin/scope-check.py <program-dir> <target> --json
-python3 ~/Documents/hunt/hackerone/bin/rate-budget.py <program-dir> acquire '<target>' --agent web-security --tool <tool>
+python3 ~/.bug-bounty-operator/core/scripts/scope-check.py <program-dir> <target> --json
+python3 ~/.bug-bounty-operator/core/scripts/rate-budget.py <program-dir> acquire '<target>' --agent web-security --tool <tool>
 ```
 
 Stop on scope exit code `1` or `2`, or rate-budget exit code `3`/`4`. Record each response with `rate-budget.py ... record`.

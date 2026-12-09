@@ -8,7 +8,7 @@
 | Config | `~/.config/opencode/opencode.json`, `opencode.jsonc`, `opencode.json.bak` |
 | Agent format | V2 Markdown agents in `~/.config/opencode/agents/` |
 | Skills | 10 existing security skills in `~/.config/opencode/skills/` (unchanged) |
-| Workspace | `~/Documents/hunt/hackerone/` |
+| Workspace | `~/Documents/hackerone/` |
 | MCP | `hexstrike-ai` connected |
 | HexStrike API | `http://localhost:8888`, health `ok`, version `6.0.0` |
 
@@ -29,10 +29,10 @@ chromium
 Useful project helpers:
 
 ```text
-~/Documents/hunt/hackerone/bin/scope-check.py
-~/Documents/hunt/hackerone/bin/new-program.sh
-~/Documents/hunt/hackerone/bin/cvss.py
-~/Documents/hunt/hackerone/bin/validate-setup.py
+~/.bug-bounty-operator/core/scripts/scope-check.py
+~/.bug-bounty-operator/core/scripts/new-program.sh
+~/.bug-bounty-operator/core/scripts/cvss.py
+~/.bug-bounty-operator/core/scripts/validate-setup.py
 ```
 
 ## Missing tools and fallbacks
@@ -75,8 +75,8 @@ Use the centralized rate-budget controller for every active request (native CLI
 and HexStrike MCP tools):
 
 ```bash
-python3 ~/Documents/hunt/hackerone/bin/rate-budget.py <program-dir> acquire '<url>' --agent <agent> --tool <tool>
-python3 ~/Documents/hunt/hackerone/bin/rate-budget.py <program-dir> record '<url>' --agent <agent> --tool <tool> --status <code>
+python3 ~/.bug-bounty-operator/core/scripts/rate-budget.py <program-dir> acquire '<url>' --agent <agent> --tool <tool>
+python3 ~/.bug-bounty-operator/core/scripts/rate-budget.py <program-dir> record '<url>' --agent <agent> --tool <tool> --status <code>
 ```
 
 Default ceiling unless the program is stricter:

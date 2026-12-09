@@ -25,7 +25,7 @@ Non-interactive:
 | Flag | Effect |
 | --- | --- |
 | `--platform LIST` | `opencode`, `claude-code`, `copilot`, `all`, or a comma-separated mix |
-| `--workspace PATH` | Program workspace root (default `<home>/Documents/hunt/hackerone`) |
+| `--workspace PATH` | Program workspace root (default `<home>/Documents/hackerone`) |
 | `--home PATH` | Install into a different HOME — used by the test suite |
 | `--dry-run` | Print every action, change nothing |
 | `--force` | Reinstall even when content is identical |
@@ -44,6 +44,17 @@ header, and `update.sh`, `doctor.sh` and `uninstall.sh` read it back.
 | --- | --- | --- | --- |
 | **workspace** (default) | scaffolded: `bin/`, `_template/`, `CLAUDE.md`, `.mcp.json`, `.github/` | installed | `./install.sh` |
 | **no-workspace** | never created, read or modified | installed (helpers stay here) | `./install.sh --no-workspace` |
+
+The workspace root defaults to the neutral `~/Documents/hackerone` —
+this is a public project, so the default never assumes a maintainer's
+personal folder layout. Override it with `--workspace PATH` to put the
+scaffold anywhere (inside your home). Existing installations keep the
+workspace recorded in their manifest; `update.sh` never moves it. The
+`<workspace>/bin/` copies are a workspace-mode convenience for the
+Claude Code/Copilot adapters that live inside the workspace; the
+canonical helper location is the shared core
+(`~/.bug-bounty-operator/core/scripts/`), which every agent prompt now
+references, so installs work identically with or without a workspace.
 
 `--no-workspace` exists for operators whose workspace holds real engagement
 data — recon output, evidence, policy copies, reports — that no packaging script

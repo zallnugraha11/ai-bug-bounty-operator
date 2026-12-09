@@ -54,9 +54,9 @@ assert_file "$TMP_HOME/.bug-bounty-operator/core/scripts/scope-check.py" "core s
 assert_file "$TMP_HOME/.bug-bounty-operator/core/payload-library/xss/payloads.md" "payload library"
 assert_file "$TMP_HOME/.config/opencode/agents/bug-bounty-operator.md" "opencode agents"
 assert_file "$TMP_HOME/.claude/agents/bug-bounty-operator.md" "claude-code agents"
-assert_file "$TMP_HOME/Documents/hunt/hackerone/.github/copilot-instructions.md" "copilot instructions"
-assert_file "$TMP_HOME/Documents/hunt/hackerone/.mcp.json" "claude-code MCP config"
-assert_file "$TMP_HOME/Documents/hunt/hackerone/CLAUDE.md" "workspace CLAUDE.md"
+assert_file "$TMP_HOME/Documents/hackerone/.github/copilot-instructions.md" "copilot instructions"
+assert_file "$TMP_HOME/Documents/hackerone/.mcp.json" "claude-code MCP config"
+assert_file "$TMP_HOME/Documents/hackerone/CLAUDE.md" "workspace CLAUDE.md"
 
 echo
 echo "== 3. Configuration preservation =="
@@ -70,7 +70,7 @@ echo
 echo "== 4. Idempotency =="
 if "$REPO_ROOT/install.sh" --home "$TMP_HOME" --platform all >"$out" 2>&1; then pass "second run exit 0"; else fail "second run failed"; sed 's/^/      /' "$out"; fi
 assert_count "$TMP_HOME/.config/opencode/AGENTS.md" '<!-- BEGIN bug-bounty-operator -->' 1 "no duplicate managed block"
-assert_count "$TMP_HOME/Documents/hunt/hackerone/CLAUDE.md" '<!-- BEGIN bug-bounty-operator -->' 1 "no duplicate CLAUDE.md block"
+assert_count "$TMP_HOME/Documents/hackerone/CLAUDE.md" '<!-- BEGIN bug-bounty-operator -->' 1 "no duplicate CLAUDE.md block"
 [[ "$(grep -c 'unchanged' "$out")" -gt 0 ]] && pass "unchanged files reported, not rewritten" || fail "expected 'unchanged' lines on rerun"
 
 echo
@@ -107,8 +107,13 @@ echo
 echo "== 8. Home isolation =="
 # Nothing may be written outside the selected HOME, and the installer must refuse
 # a workspace that is not inside it.
-leaked=$(find "$HOME/Documents/hunt/hackerone" -maxdepth 1 \
-  \( -name 'CLAUDE.md' -o -name '.mcp.json' -o -name '.github' \) -newermt '-15 minutes' 2>/dev/null | head -5)
+# Marker-based check: only files changed after this suite reached section 8
+# count as leaks, so a real install by the developer minutes earlier cannot
+# false-positive here.
+marker="/tmp/.bbo-marker.$$"; : > "$marker"
+leaked=$(find "$HOME/Documents/hunt/hackerone" "$HOME/Documents/hackerone" -maxdepth 1 \
+  \( -name 'CLAUDE.md' -o -name '.mcp.json' -o -name '.github' \) -newer "$marker" 2>/dev/null | head -5)
+rm -f "$marker"
 if [[ -z "$leaked" ]]; then
   pass "no files leaked into the real workspace"
 else

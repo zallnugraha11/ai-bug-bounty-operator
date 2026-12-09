@@ -24,7 +24,7 @@ SKILLS_DIR = CONFIG / "skills"
 SKILL_COMPAT_DIR = CONFIG / "skill"
 PAYLOAD_DIR = CONFIG / "payload-library"
 BUG_BOUNTY_DIR = CONFIG / "bug-bounty"
-WORKSPACE = Path.home() / "Documents" / "hunt" / "hackerone"
+WORKSPACE = Path.home() / "Documents" / "hackerone"
 
 EXPECTED_AGENTS = {
     "bug-bounty-operator": {

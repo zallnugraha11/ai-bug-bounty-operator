@@ -7,7 +7,7 @@
 | Shared core | `~/.bug-bounty-operator/core` | `install.sh --home` |
 | Install manifest | `~/.bug-bounty-operator/manifest.tsv` | — |
 | Backups | `~/.bug-bounty-operator/backups/<timestamp>/` | — |
-| Program workspace | `~/Documents/hunt/hackerone` | `install.sh --workspace` |
+| Program workspace | `~/Documents/hackerone` | `install.sh --workspace` |
 | Workspace scaffolding | enabled | `install.sh --no-workspace` |
 | OpenCode config | `~/.config/opencode` | `install.sh --home` |
 | Claude Code config | `~/.claude` | `install.sh --home` |

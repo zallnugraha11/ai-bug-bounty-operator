@@ -46,13 +46,25 @@ permissions:
     resource: "*"
     effect: deny
   - action: edit
+    resource: "~/Documents/hackerone/*"
+    effect: allow
+  - action: edit
     resource: "~/Documents/hunt/hackerone/*"
+    effect: allow
+  - action: edit
+    resource: "~/Documents/hackerone/**"
     effect: allow
   - action: edit
     resource: "~/Documents/hunt/hackerone/**"
     effect: allow
   - action: external_directory
+    resource: "~/Documents/hackerone/*"
+    effect: allow
+  - action: external_directory
     resource: "~/Documents/hunt/hackerone/*"
+    effect: allow
+  - action: external_directory
+    resource: "~/Documents/hackerone/**"
     effect: allow
   - action: external_directory
     resource: "~/Documents/hunt/hackerone/**"
@@ -196,10 +208,10 @@ Before any active request, DNS resolution, HTTP probe, scanner, or crawl:
 
 1. The `program-intelligence` subagent must have produced `scope/program-intelligence.json`, `scope/in-scope.txt`, `scope/out-of-scope.txt`, and `scope/policy.md`. It is the **only** component allowed to call the official HackerOne API (read-only, via `hackerone-api.py fetch-program` when `H1_USERNAME`/`H1_API_TOKEN` are set); every other agent — including you — consumes the normalized `scope/` snapshot (`program-intelligence.json`, `hackerone-snapshot.json`) and never calls the API or handles its credentials. API-derived manifests carry a snapshot TTL: if the gate reports a stale/failed snapshot, stop and re-run Program Intelligence.
 2. Run the fail-closed scope gate for every target:
-   `python3 ~/Documents/hunt/hackerone/bin/scope-check.py <program-dir> <target> --json`
+   `python3 ~/.bug-bounty-operator/core/scripts/scope-check.py <program-dir> <target> --json`
    Proceed only on exit code `0` (`in_scope: true`).
 3. Acquire centralized rate budget before the same request (all agents, including HexStrike MCP tools):
-   `python3 ~/Documents/hunt/hackerone/bin/rate-budget.py <program-dir> acquire '<target>' --agent bug-bounty-operator --tool <tool>`
+   `python3 ~/.bug-bounty-operator/core/scripts/rate-budget.py <program-dir> acquire '<target>' --agent bug-bounty-operator --tool <tool>`
    Proceed only on exit code `0`. After the request, record status with `rate-budget.py ... record`.
 4. Out-of-scope rules always override in-scope rules.
 5. Bare domain rules are exact-host only. `*.example.com` does not authorize the apex. Record both forms only when the policy clearly means both.
@@ -224,7 +236,7 @@ If credentials are provided, use them only for authentication and never write th
 
 1. Derive a lowercase kebab-case slug from the program handle.
 2. Create an isolated workspace:
-   `~/Documents/hunt/hackerone/bin/new-program.sh <slug>`
+   `~/.bug-bounty-operator/core/scripts/new-program.sh <slug>`
 3. Never reuse or overwrite an existing program directory. If it exists, continue in it only after reading its `workspace.json` and confirming the same program.
 4. Use this layout exactly:
    - `scope/` — `program-intelligence.json`, `in-scope.txt`, `out-of-scope.txt`, `policy.md` (+ API-derived: `hackerone-snapshot.json`, `api-*.json`)

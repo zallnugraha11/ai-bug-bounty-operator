@@ -2,7 +2,7 @@
 # Scaffold an isolated HackerOne program workspace without overwriting anything.
 set -euo pipefail
 
-ROOT="${HACKERONE_ROOT:-$HOME/Documents/hunt/hackerone}"
+ROOT="${HACKERONE_ROOT:-$HOME/Documents/hackerone}"
 slug="${1:-}"
 
 usage() {

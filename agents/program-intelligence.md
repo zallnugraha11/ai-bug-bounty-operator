@@ -22,13 +22,25 @@ permissions:
     resource: "*"
     effect: deny
   - action: edit
+    resource: "~/Documents/hackerone/*"
+    effect: allow
+  - action: edit
     resource: "~/Documents/hunt/hackerone/*"
+    effect: allow
+  - action: edit
+    resource: "~/Documents/hackerone/**"
     effect: allow
   - action: edit
     resource: "~/Documents/hunt/hackerone/**"
     effect: allow
   - action: external_directory
+    resource: "~/Documents/hackerone/*"
+    effect: allow
+  - action: external_directory
     resource: "~/Documents/hunt/hackerone/*"
+    effect: allow
+  - action: external_directory
+    resource: "~/Documents/hackerone/**"
     effect: allow
   - action: external_directory
     resource: "~/Documents/hunt/hackerone/**"
@@ -294,7 +306,7 @@ These files must agree with the JSON. If they disagree, the JSON is authoritativ
 The scope gate is:
 
 ```bash
-python3 ~/Documents/hunt/hackerone/bin/scope-check.py <program-dir> <target> --json
+python3 ~/.bug-bounty-operator/core/scripts/scope-check.py <program-dir> <target> --json
 ```
 
 ## 6. Output contract

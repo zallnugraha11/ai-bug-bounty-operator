@@ -20,7 +20,7 @@ Examples:
     hackerone-api.py structured-scopes acme
     hackerone-api.py scope-exclusions acme
     hackerone-api.py weaknesses acme
-    hackerone-api.py fetch-program acme --program-dir ~/Documents/hunt/hackerone/acme
+    hackerone-api.py fetch-program acme --program-dir ~/Documents/hackerone/acme
 
 Exit codes: 0 ok | 2 config/usage (incl. missing credentials) |
             3 program not found | 4 rate-limited/auth |

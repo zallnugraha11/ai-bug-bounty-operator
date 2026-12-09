@@ -28,7 +28,7 @@ usage() {
 Usage: ./doctor.sh [--home PATH] [--workspace PATH] [--scope-tests] [--no-runtime]
 
   --home PATH       Inspect a different HOME (for testing)
-  --workspace PATH  Program workspace root (default: <home>/Documents/hunt/hackerone,
+  --workspace PATH  Program workspace root (default: <home>/Documents/hackerone,
                     or the path recorded in the install manifest)
   --scope-tests     Run the scope-enforcement test suite
   --no-runtime      Skip checks that invoke installed AI terminals
@@ -66,7 +66,7 @@ esac
 
 RECORDED_WS="$(manifest_meta workspace)"
 # An explicit --workspace wins, then the manifest, then the default.
-WORKSPACE="${WORKSPACE:-${RECORDED_WS:-${TARGET_HOME}/Documents/hunt/hackerone}}"
+WORKSPACE="${WORKSPACE:-${RECORDED_WS:-${TARGET_HOME}/Documents/hackerone}}"
 
 echo "Bug Bounty Operator doctor"
 echo "repo:      $REPO_ROOT"

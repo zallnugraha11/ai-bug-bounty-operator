@@ -25,7 +25,7 @@ scope gate and the validation gate are mandatory.
 2. Create the workspace:
 
    ```bash
-   ~/Documents/hunt/hackerone/bin/new-program.sh <program-slug>
+   ~/.bug-bounty-operator/core/scripts/new-program.sh <program-slug>
    ```
 
 3. If the directory exists, read `workspace.json` and continue only for the same
@@ -118,7 +118,7 @@ issues over cosmetic findings. Skip classes with no supporting surface.
 Every specialist prompt must include:
 
 ```text
-program_dir: /home/<user>/Documents/hunt/hackerone/<slug>
+program_dir: <workspace>/<slug>
 scope_manifest: <program_dir>/scope/program-intelligence.json
 rate_limit: <rps> rps, <concurrency> concurrent
 hypotheses: H-001, H-004, H-007

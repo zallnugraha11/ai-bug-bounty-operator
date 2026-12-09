@@ -35,8 +35,8 @@ Extract the in-scope roots. Classify each as domain, wildcard, URL, IP, CIDR, AP
 Before DNS brute force, HTTP probing, crawling, content discovery, or port scanning:
 
 ```bash
-python3 ~/Documents/hunt/hackerone/bin/scope-check.py <program-dir> <target> --json
-python3 ~/Documents/hunt/hackerone/bin/rate-budget.py <program-dir> acquire '<target>' --agent recon --tool <tool>
+python3 ~/.bug-bounty-operator/core/scripts/scope-check.py <program-dir> <target> --json
+python3 ~/.bug-bounty-operator/core/scripts/rate-budget.py <program-dir> acquire '<target>' --agent recon --tool <tool>
 ```
 
 Only continue on scope exit code `0` and rate-budget exit code `0`. Record each response with `rate-budget.py ... record`. If a discovered host fails the gate, record it as out-of-scope and do not probe it. Out-of-scope always wins.

@@ -61,7 +61,7 @@ Do not speculate beyond the evidence.
 - Compute with:
 
   ```bash
-  python3 ~/Documents/hunt/hackerone/bin/cvss.py '<vector>' --json
+  python3 ~/.bug-bounty-operator/core/scripts/cvss.py '<vector>' --json
   ```
 
 - Explain each metric.

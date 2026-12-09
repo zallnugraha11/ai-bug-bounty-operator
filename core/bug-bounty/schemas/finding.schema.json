@@ -34,6 +34,19 @@
       "type": "string",
       "enum": ["candidate", "validating", "confirmed", "rejected", "duplicate", "informational", "out-of-scope", "needs-info"]
     },
+    "validation_lifecycle": {
+      "type": "string",
+      "enum": [
+        "candidate",
+        "baseline",
+        "reproduced",
+        "root_cause_verified",
+        "impact_verified",
+        "confirmed",
+        "rejected",
+        "needs_info"
+      ]
+    },
     "title": { "type": "string", "minLength": 8 },
     "asset": { "type": "string", "minLength": 1 },
     "endpoint": { "type": "string", "minLength": 1 },

@@ -71,12 +71,20 @@ Rules:
 
 ## Rate limits
 
+Use the centralized rate-budget controller for every active request (native CLI
+and HexStrike MCP tools):
+
+```bash
+python3 ~/Documents/hunt/hackerone/bin/rate-budget.py <program-dir> acquire '<url>' --agent <agent> --tool <tool>
+python3 ~/Documents/hunt/hackerone/bin/rate-budget.py <program-dir> record '<url>' --agent <agent> --tool <tool> --status <code>
+```
+
 Default ceiling unless the program is stricter:
 
 - 2 requests/second per host.
 - 5 concurrent connections.
 - No sustained bursts.
-- Stop on `429`, `503`, or repeated timeouts; back off and record.
+- Stop on `429`, `503`, or repeated timeouts; back off and record in `testing/rate-budget-log.jsonl`.
 
 Recommended flags:
 

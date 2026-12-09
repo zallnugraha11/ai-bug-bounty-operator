@@ -72,6 +72,9 @@ required=(
   install.sh update.sh doctor.sh uninstall.sh VERSION LICENSE README.md
   core/bug-bounty/WORKFLOW.md
   core/scripts/scope-check.py
+  core/scripts/rate-budget.py
+  core/engine/rate_budget.py
+  core/bug-bounty/ENGINES.md
   core/workspace-template/README.md
   tests/run-all.sh
   tests/integrity/skills.sha256

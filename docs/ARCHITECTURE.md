@@ -72,11 +72,17 @@ Copied into the repository byte-for-byte and verified by
 existing skill directory, so operator edits to a skill are never lost. A skill
 that already exists is *preserved*, not reinstalled.
 
-### `core/scripts/` — 4 helpers
+### `core/engine/` + `core/scripts/` — shared runtime
 
-| Script | Contract |
+| Component | Contract |
 | --- | --- |
+| `engine/rate_budget.py` | Per-host/per-program budget, concurrency, dedupe, backoff, audit log |
+| `engine/proof_validation.py` | Proof lifecycle gate with transparent confidence scoring |
+| `engine/hypothesis_engine.py` | OBSERVE→UPDATE hypothesis board with prioritization |
 | `scope-check.py` | Exit `0` in scope, `1` out of scope, `2` manifest error |
+| `rate-budget.py` | Exit `0` allowed, `3` defer/deny, `4` policy error |
+| `proof-validate.py` | Emits validation report; optional evidence capsule |
+| `hypothesis-engine.py` | Manages `testing/hypothesis-board.json` |
 | `new-program.sh` | Scaffolds a workspace, refuses to overwrite |
 | `cvss.py` | CVSS v3.1 base score from a vector |
 | `validate-setup.py` | Validates agents, skills, payloads, schemas, workspace |

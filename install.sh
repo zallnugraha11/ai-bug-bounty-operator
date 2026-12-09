@@ -289,6 +289,7 @@ append_managed_block() {
 }
 
 core_scripts_dir() { printf '%s' "${TARGET_HOME}/.bug-bounty-operator/core/scripts"; }
+core_engine_dir()  { printf '%s' "${TARGET_HOME}/.bug-bounty-operator/core/engine"; }
 core_docs_dir()    { printf '%s' "${TARGET_HOME}/.bug-bounty-operator/core/bug-bounty"; }
 core_payloads_dir(){ printf '%s' "${TARGET_HOME}/.bug-bounty-operator/core/payload-library"; }
 
@@ -298,6 +299,7 @@ install_core() {
   run mkdir -p "$STATE_DIR"
   install_tree "$REPO_ROOT/core/bug-bounty"      "$(core_docs_dir)"     core 0
   install_tree "$REPO_ROOT/core/payload-library" "$(core_payloads_dir)" core 0
+  install_tree "$REPO_ROOT/core/engine"          "$(core_engine_dir)"   core 0
   install_tree "$REPO_ROOT/core/scripts"         "$(core_scripts_dir)"  core 0
   if [[ $DRY_RUN -eq 0 ]]; then chmod +x "$(core_scripts_dir)"/*.py "$(core_scripts_dir)"/*.sh 2>/dev/null || true; fi
 

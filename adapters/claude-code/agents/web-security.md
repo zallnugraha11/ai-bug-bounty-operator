@@ -23,9 +23,12 @@ Test only web assets that pass the scope gate. Before every active request:
 
 ```bash
 python3 ~/Documents/hunt/hackerone/bin/scope-check.py <program-dir> <target> --json
+python3 ~/Documents/hunt/hackerone/bin/rate-budget.py <program-dir> acquire '<target>' --agent web-security --tool <tool>
 ```
 
-Stop on exit code `1` or `2`. Out-of-scope always wins.
+Stop on scope exit code `1` or `2`, or rate-budget exit code `3`/`4`. Record each response with `rate-budget.py ... record`.
+
+Maintain hypotheses with `hypothesis-engine.py` (`hypothesize`, `record-test`, `analyze`, `update`, `prune`). Out-of-scope always wins.
 
 Do not test a category that has no supporting surface. Do not run a full scanner sweep. Do not test out-of-scope vulnerability classes listed in the policy.
 

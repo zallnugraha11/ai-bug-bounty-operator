@@ -16,6 +16,7 @@ run() { # run <label> <command...>
   fi
 }
 
+run "shared engines"      python3 -I "$REPO_ROOT/tests/engine/test_engines.py"
 run "scope enforcement"   python3 -I "$REPO_ROOT/tests/scope/test_scope.py"
 run "integration"         python3 -I "$REPO_ROOT/tests/integration/test_workflow.py"
 run "docs and CI"         python3 -I "$REPO_ROOT/tests/integration/test_docs.py"

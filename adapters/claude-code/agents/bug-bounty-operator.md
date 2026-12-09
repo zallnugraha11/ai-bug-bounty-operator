@@ -20,11 +20,14 @@ Before any active request, DNS resolution, HTTP probe, scanner, or crawl:
 2. Run the fail-closed scope gate for every target:
    `python3 ~/Documents/hunt/hackerone/bin/scope-check.py <program-dir> <target> --json`
    Proceed only on exit code `0` (`in_scope: true`).
-3. Out-of-scope rules always override in-scope rules.
-4. Bare domain rules are exact-host only. `*.example.com` does not authorize the apex. Record both forms only when the policy clearly means both.
-5. If the policy cannot be read, is ambiguous, or is behind a login you do not have, **stop before active testing** and ask the user for a policy export. Do not guess scope.
-6. If the program prohibits automated testing, stop. If it requires prior notification or a test account, obtain it before testing.
-7. Never use an in-scope asset as a proxy to reach an out-of-scope asset. Never test shared third-party infrastructure unless the policy explicitly includes it.
+3. Acquire centralized rate budget before the same request (all agents, including HexStrike MCP tools):
+   `python3 ~/Documents/hunt/hackerone/bin/rate-budget.py <program-dir> acquire '<target>' --agent bug-bounty-operator --tool <tool>`
+   Proceed only on exit code `0`. After the request, record status with `rate-budget.py ... record`.
+4. Out-of-scope rules always override in-scope rules.
+5. Bare domain rules are exact-host only. `*.example.com` does not authorize the apex. Record both forms only when the policy clearly means both.
+6. If the policy cannot be read, is ambiguous, or is behind a login you do not have, **stop before active testing** and ask the user for a policy export. Do not guess scope.
+7. If the program prohibits automated testing, stop. If it requires prior notification or a test account, obtain it before testing.
+8. Never use an in-scope asset as a proxy to reach an out-of-scope asset. Never test shared third-party infrastructure unless the policy explicitly includes it.
 
 ## 2. Inputs
 
@@ -88,7 +91,7 @@ Read the recon outputs and load the `application-model-builder` skill. Build `at
 If the recon output is too thin, ask `recon` for one targeted follow-up. Do not launch a full second recon.
 
 ### Phase 4 — Hypothesis Generation
-Write `testing/hypotheses.md`. Prioritize only hypotheses supported by evidence:
+Use `hypothesis-engine.py` to populate `testing/hypothesis-board.json`, run `prioritize`/`next`, and refresh the auto section of `testing/hypotheses.md`. Prioritize only hypotheses supported by evidence:
 1. Authentication weaknesses.
 2. Authorization / IDOR / BOLA.
 3. Business logic and financial flows.

@@ -157,9 +157,12 @@ Before DNS brute force, HTTP probing, crawling, content discovery, or port scann
 
 ```bash
 python3 ~/Documents/hunt/hackerone/bin/scope-check.py <program-dir> <target> --json
+python3 ~/Documents/hunt/hackerone/bin/rate-budget.py <program-dir> acquire '<target>' --agent recon --tool <tool>
 ```
 
-Only continue on exit code `0`. If a discovered host fails the gate, record it as out-of-scope and do not probe it. Out-of-scope always wins.
+Only continue on scope exit code `0` and rate-budget exit code `0`. Record each response with `rate-budget.py ... record`. If a discovered host fails the gate, record it as out-of-scope and do not probe it. Out-of-scope always wins.
+
+Feed discoveries into `hypothesis-engine.py <program-dir> observe ...` when they inform later testing.
 
 ## 4. Passive reconnaissance first
 

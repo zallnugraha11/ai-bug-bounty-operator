@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/opencode/schemas/validation-record.schema.json",
+  "title": "Proof Validation Record",
+  "type": "object",
+  "required": ["schema_version", "finding_id", "checks"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "finding_id": {
+      "type": "string",
+      "pattern": "^F-[A-Za-z0-9:_-]+$"
+    },
+    "status": {
+      "type": "string",
+      "enum": ["candidate", "confirmed", "rejected", "needs-info", "duplicate"]
+    },
+    "checks": {
+      "type": "object",
+      "properties": {
+        "baseline_captured": { "type": "boolean" },
+        "reproduced": { "type": "boolean" },
+        "root_cause_verified": { "type": "boolean" },
+        "impact_demonstrated": { "type": "boolean" },
+        "rejected": { "type": "boolean" },
+        "needs_info": { "type": "boolean" }
+      },
+      "additionalProperties": true
+    },
+    "alternative_explanations": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "notes": { "type": "string" },
+    "updated_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": true
+}

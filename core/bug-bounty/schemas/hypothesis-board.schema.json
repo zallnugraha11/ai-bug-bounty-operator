@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/opencode/schemas/hypothesis-board.schema.json",
+  "title": "Adaptive Hypothesis Board",
+  "type": "object",
+  "required": ["schema_version", "observations", "model", "hypotheses"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["note", "source", "at"],
+        "properties": {
+          "note": { "type": "string" },
+          "source": { "type": "string" },
+          "asset": { "type": "string" },
+          "at": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "model": { "type": "object" },
+    "hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "vuln_class", "target", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "title": { "type": "string" },
+          "vuln_class": { "type": "string" },
+          "target": { "type": "string" },
+          "status": { "type": "string" },
+          "priority_score": { "type": "integer" },
+          "phase": { "type": "string" }
+        },
+        "additionalProperties": true
+      }
+    },
+    "history": {
+      "type": "array",
+      "items": { "type": "object" }
+    }
+  },
+  "additionalProperties": true
+}

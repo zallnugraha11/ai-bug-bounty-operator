@@ -134,6 +134,26 @@ def main() -> int:
     else:
         print("WARN  no installed OpenCode skills found; live comparison skipped")
 
+    print("\n== Shared runtime engines wired into agents ==")
+    engines_doc = read(bb / "ENGINES.md")
+    for needle in ("rate-budget.py", "proof-validate.py", "hypothesis-engine.py"):
+        check(needle in engines_doc,
+              f"ENGINES.md documents {needle}",
+              f"ENGINES.md missing {needle}")
+    for script in ("rate-budget.py", "proof-validate.py", "hypothesis-engine.py"):
+        check((r / "core" / "scripts" / script).is_file(),
+              f"engine CLI present: {script}",
+              f"engine CLI missing: {script}")
+    for agent_name in ("bug-bounty-operator.md", "validation.md", "recon.md", "web-security.md", "api-security.md"):
+        body = read(agents / agent_name)
+        check("rate-budget.py" in body,
+              f"{agent_name} routes through rate-budget",
+              f"{agent_name} never references rate-budget.py")
+    validation = read(agents / "validation.md")
+    check("proof-validate.py" in validation,
+          "validation agent uses proof-based engine",
+          "validation agent never references proof-validate.py")
+
     print("\n== Scope gate reachable from every adapter ==")
     gate = r / "core" / "scripts" / "scope-check.py"
     check(gate.is_file(), "scope gate present in the shared core", "scope gate missing")

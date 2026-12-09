@@ -119,3 +119,14 @@ correct action is to stop, not to guess.
 5. **Honest adapters.** Where a platform cannot express a capability, the
    adapter says so in its own file and in `COMPATIBILITY.md`, rather than
    pretending parity.
+6. **Mode is part of the install contract.** The manifest header records whether
+   the installation is workspace or no-workspace. `update.sh`, `doctor.sh` and
+   `uninstall.sh` read it rather than infer it from what happens to exist on
+   disk, because "the directory is missing" is ambiguous — it can mean a
+   no-workspace install, or a deleted workspace. A pre-mode manifest is migrated
+   as workspace mode (the only mode it could have been); an unknown mode is
+   refused rather than reinterpreted.
+7. **The workspace is user-owned.** No lifecycle command deletes a workspace
+   file it cannot prove it installed, and none deletes one the operator edited
+   after install. `--delete-workspace` is the only path that removes engagement
+   data, and it requires an explicit path inside the selected home.

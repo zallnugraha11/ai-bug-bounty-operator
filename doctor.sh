@@ -3,6 +3,13 @@
 #
 # Read-only. Never sends traffic to a target and never edits configuration.
 # Exit 0 when there is no FAIL, 1 when anything FAILed.
+#
+# The installation mode recorded in the manifest decides what "healthy" means:
+#   workspace mode     the program workspace must carry _template/ and bin/
+#   no-workspace mode  the workspace must be untouched, and the shared core must
+#                      carry the helper scripts instead
+# A manifest without a recorded mode predates mode tracking and is reported as a
+# WARN, then checked as workspace mode (its only mode at the time).
 set -uo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -21,7 +28,8 @@ usage() {
 Usage: ./doctor.sh [--home PATH] [--workspace PATH] [--scope-tests] [--no-runtime]
 
   --home PATH       Inspect a different HOME (for testing)
-  --workspace PATH  Program workspace root (default: <home>/Documents/hunt/hackerone)
+  --workspace PATH  Program workspace root (default: <home>/Documents/hunt/hackerone,
+                    or the path recorded in the install manifest)
   --scope-tests     Run the scope-enforcement test suite
   --no-runtime      Skip checks that invoke installed AI terminals
 EOF
@@ -40,14 +48,31 @@ done
 
 [[ -d "$TARGET_HOME" ]] || { echo "FAIL  home not found: $TARGET_HOME"; exit 2; }
 TARGET_HOME="$(cd "$TARGET_HOME" && pwd)"
-WORKSPACE="${WORKSPACE:-${TARGET_HOME}/Documents/hunt/hackerone}"
 STATE="${TARGET_HOME}/.bug-bounty-operator"
 MANIFEST="${STATE}/manifest.tsv"
+
+manifest_meta() { # manifest_meta <key>
+  [[ -f "$MANIFEST" ]] || return 0
+  awk -F'\t' -v key="$1" '$1 == "# bbo_meta" && $2 == key { print $3; exit }' "$MANIFEST"
+}
+
+# Mode recorded in the manifest: workspace, no-workspace, or empty (legacy).
+RECORDED_MODE="$(manifest_meta bbo_mode)"
+case "$RECORDED_MODE" in
+  no-workspace) MODE="no-workspace" ;;
+  workspace)    MODE="workspace" ;;
+  *)            MODE="workspace" ;;   # legacy manifests were workspace-only
+esac
+
+RECORDED_WS="$(manifest_meta workspace)"
+# An explicit --workspace wins, then the manifest, then the default.
+WORKSPACE="${WORKSPACE:-${RECORDED_WS:-${TARGET_HOME}/Documents/hunt/hackerone}}"
 
 echo "Bug Bounty Operator doctor"
 echo "repo:      $REPO_ROOT"
 echo "home:      $TARGET_HOME"
 echo "workspace: $WORKSPACE"
+echo "mode:      $MODE$( [[ -z "$RECORDED_MODE" && -f "$MANIFEST" ]] && printf ' (legacy manifest: no mode recorded)')"
 echo
 
 # ------------------------------------------------------------- 1. repo integrity
@@ -132,9 +157,17 @@ fi
 echo
 echo "== Installed components =="
 if [[ -f "$MANIFEST" ]]; then
-  pass "install manifest found ($(wc -l <"$MANIFEST") entries)"
+  entries=$(grep -vc '^# bbo_meta' "$MANIFEST" || true)
+  pass "install manifest found ($entries file entries)"
+  if [[ -z "$RECORDED_MODE" ]]; then
+    warn "manifest does not record an install mode (legacy format); re-run ./update.sh to migrate it"
+  else
+    pass "manifest records installation mode: $RECORDED_MODE"
+  fi
   missing_n=0
+  # Comment lines are metadata, not file entries.
   while IFS=$'\t' read -r plat kind path rest; do
+    [[ "$plat" == "# bbo_meta" || -z "${plat:-}" ]] && continue
     case "$kind" in
       file|block|unchanged|local-edit) [[ -e "$path" ]] || { fail "manifest path missing: ${path#"$TARGET_HOME"/}"; missing_n=$((missing_n+1)); } ;;
     esac
@@ -153,6 +186,74 @@ bb="$TARGET_HOME/.config/opencode/AGENTS.md"
 [[ -f "$bb" ]] && { n=$(managed_blocks "$bb"); [[ "$n" -eq 1 ]] && pass "opencode AGENTS.md has exactly one managed block" || fail "opencode AGENTS.md has $n managed blocks (expected 1)"; }
 cm="$WORKSPACE/CLAUDE.md"
 [[ -f "$cm" ]] && { n=$(managed_blocks "$cm"); [[ "$n" -eq 1 ]] && pass "workspace CLAUDE.md has exactly one managed block" || fail "workspace CLAUDE.md has $n managed blocks (expected 1)"; }
+
+# ------------------------------------------------------- 5b. installation mode
+# What "healthy" means depends on how the installation was done. Workspace mode
+# must have scaffolded the workspace; no-workspace mode must not have touched it,
+# and must carry the helper scripts in the shared core instead.
+echo
+echo "== Workspace mode ($MODE) =="
+CORE_SCRIPTS="${STATE}/core/scripts"
+if [[ $MODE == "no-workspace" ]]; then
+  # Helper scripts must be reachable from the shared core, since the workspace
+  # copies are intentionally absent.
+  core_bad=0
+  for s in scope-check.py new-program.sh cvss.py; do
+    if [[ -f "${CORE_SCRIPTS}/${s}" ]]; then
+      pass "shared-core helper present: core/scripts/${s}"
+    else
+      fail "shared-core helper missing: core/scripts/${s}"
+      core_bad=1
+    fi
+  done
+  ((core_bad==0)) && pass "helper scripts reachable from the shared core"
+
+  if [[ -d "$WORKSPACE" ]]; then
+    # Do not claim these were created by this project: the operator may have
+    # made them. Report them as a WARN, not a FAIL or a silent pass.
+    surplus=()
+    for w in bin _template CLAUDE.md .mcp.json .github; do
+      [[ -e "${WORKSPACE}/${w}" ]] && surplus+=("$w")
+    done
+    if ((${#surplus[@]})); then
+      warn "workspace contains paths this project installs in workspace mode: ${surplus[*]}"
+      warn "inspect them by hand: no-workspace mode did not create or own them"
+    else
+      pass "no workspace artifacts created (no bin/, _template/, CLAUDE.md, .mcp.json, .github/)"
+    fi
+  else
+    pass "workspace directory absent, as expected in no-workspace mode"
+  fi
+else
+  if [[ -d "$WORKSPACE" ]]; then
+    pass "program workspace exists: ${WORKSPACE#"$TARGET_HOME"/}"
+  else
+    fail "program workspace missing: ${WORKSPACE#"$TARGET_HOME"/} (workspace mode expects it)"
+  fi
+  tpl_bad=0
+  for d in scope recon attack-surface testing evidence findings reports; do
+    if [[ -d "${WORKSPACE}/_template/${d}" ]]; then
+      pass "workspace template directory: _template/${d}"
+    else
+      fail "workspace template directory missing: _template/${d}"
+      tpl_bad=1
+    fi
+  done
+  bin_bad=0
+  for s in scope-check.py new-program.sh cvss.py; do
+    p="${WORKSPACE}/bin/${s}"
+    if [[ -f "$p" && -x "$p" ]]; then
+      pass "helper executable: bin/${s}"
+    elif [[ -f "$p" ]]; then
+      warn "helper present but not executable: bin/${s}"
+      bin_bad=1
+    else
+      fail "helper missing: bin/${s}"
+      bin_bad=1
+    fi
+  done
+  ((tpl_bad==0 && bin_bad==0)) && pass "workspace scaffolding complete"
+fi
 
 # --------------------------------------------------------------- 6. adapters
 echo

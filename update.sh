@@ -4,6 +4,10 @@
 # Pulls the repository, then reinstalls only components whose content changed.
 # User customizations are preserved: anything this project did not install, and
 # the 10 preserved skills, are never overwritten.
+#
+# The installation mode (workspace or no-workspace) is read from the manifest and
+# passed back to the installer, so an update never creates workspace files in a
+# no-workspace installation and never drops workspace mode from a normal one.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -24,6 +28,10 @@ Usage: ./update.sh [--platform LIST] [--home PATH] [--dry-run] [--no-pull]
   --home PATH      Update a different HOME (for testing)
   --dry-run        Report what would change
   --no-pull        Skip `git pull` and reuse the current checkout
+
+The workspace/no-workspace mode is preserved automatically from the manifest.
+Changing modes is not an update: run ./uninstall.sh, then ./install.sh with the
+mode you want.
 EOF
 }
 
@@ -39,12 +47,34 @@ while [[ $# -gt 0 ]]; do
 done
 NO_PULL="${NO_PULL:-0}"
 
-MANIFEST="${TARGET_HOME}/.bug-bounty-operator/manifest.tsv"
-[[ -f "$MANIFEST" ]] || die "no installation found at ${TARGET_HOME}/.bug-bounty-operator (run ./install.sh first)"
+STATE="${TARGET_HOME}/.bug-bounty-operator"
+MANIFEST="${STATE}/manifest.tsv"
+[[ -f "$MANIFEST" ]] || die "no installation found at ${STATE} (run ./install.sh first)"
+
+manifest_meta() { # manifest_meta <key>
+  awk -F'\t' -v key="$1" '$1 == "# bbo_meta" && $2 == key { print $3; exit }' "$MANIFEST"
+}
+
+# --------------------------------------------------------------- detect mode
+# An empty value means the manifest predates mode recording. At that time
+# workspace mode was the only mode, and install.sh migrates the header, so the
+# safe reading is "workspace".
+MODE="$(manifest_meta bbo_mode)"
+MODE_ARGS=()
+case "$MODE" in
+  no-workspace)
+    MODE_ARGS=(--no-workspace)
+    pass "installation mode: no-workspace (workspace will stay untouched)" ;;
+  workspace|"")
+    [[ -z "$MODE" ]] && warn "manifest has no recorded mode (pre-0.2); assuming workspace mode"
+    pass "installation mode: workspace" ;;
+  *)
+    die "manifest records unknown mode '$MODE'; refusing to guess. Run ./uninstall.sh and reinstall." ;;
+esac
 
 # ------------------------------------------------------- detect what is installed
 installed_platforms() {
-  cut -f1 "$MANIFEST" | grep -v '^core$' | sort -u | tr '\n' ' '
+  cut -f1 "$MANIFEST" | grep -v -e '^core$' -e '^# bbo_meta$' | sort -u | tr '\n' ' '
 }
 if [[ -z "$PLATFORMS" ]]; then
   PLATFORMS="$(installed_platforms | tr -d ' ')"
@@ -87,7 +117,6 @@ if [[ $DRY_RUN -eq 0 ]]; then
   done <"$MANIFEST"
   pass "backup written to ${BACKUP#"$TARGET_HOME"/}"
 fi
-
 # ------------------------------------------------------------------- reinstall
 # Detect hand-edited files before touching anything: a file whose current content
 # differs from the hash recorded at install time was changed by the operator, not
@@ -111,6 +140,8 @@ done <"$MANIFEST"
 
 args=(--home "$TARGET_HOME" --platform "$PLATFORMS")
 [[ $DRY_RUN -eq 1 ]] && args+=(--dry-run)
+# Preserve the installation mode: a no-workspace install must stay no-workspace.
+((${#MODE_ARGS[@]})) && args+=("${MODE_ARGS[@]}")
 ((${#skip_args[@]})) && args+=("${skip_args[@]}")
 "$REPO_ROOT/install.sh" "${args[@]}"
 

@@ -89,6 +89,24 @@ tests/run-all.sh
 `update.sh` detects files you edited by hand (recorded hashes) and leaves them
 alone. Your edits, your workspace, backups and findings survive every command.
 
+## Installation modes
+
+The installer has two modes, recorded in the install manifest and honoured by
+every later command:
+
+| Mode | Command | Workspace |
+| --- | --- | --- |
+| workspace (default) | `./install.sh` | scaffolded (`bin/`, `_template/`, `CLAUDE.md`, `.mcp.json`, `.github/`) |
+| no-workspace | `./install.sh --no-workspace` | never created, read or modified |
+
+`update.sh`, `doctor.sh` and `uninstall.sh` read the mode from
+`~/.bug-bounty-operator/manifest.tsv`. A no-workspace install is updated with
+`--no-workspace` automatically; `doctor.sh` validates the shared-core helpers
+instead of workspace scaffolding; and `uninstall.sh` removes a workspace file
+only when the manifest proves this project installed it and you have not edited
+it since. Switching modes is not implicit — install refuses it and points you at
+uninstall-then-reinstall. See [docs/INSTALLATION.md](docs/INSTALLATION.md).
+
 ## Requirements
 
 Required: `bash`, `python3` (3.9+, with PyYAML for the converters), `jq`, `git`,
@@ -107,11 +125,29 @@ Missing tools are reported by `doctor.sh`, never silently assumed.
 ## Documentation
 
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — components, data flow, design decisions
-- [docs/INSTALLATION.md](docs/INSTALLATION.md) — install, update, uninstall, troubleshooting
+- [docs/INSTALLATION.md](docs/INSTALLATION.md) — install, update, uninstall, both modes, troubleshooting
 - [docs/CONFIGURATION.md](docs/CONFIGURATION.md) — paths, environment, MCP, workspaces
 - [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) — what each terminal can and cannot do
 - [docs/SAFETY.md](docs/SAFETY.md) — authorization model and hard limits
 - [docs/WORKFLOW.md](docs/WORKFLOW.md) — the 10-phase execution contract
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs on every pull request to `main`, every push to
+`main`, and manual dispatch. Five required jobs must pass:
+
+| Job | Suite |
+| --- | --- |
+| A. Syntax and static checks | `tests/static/check_syntax.sh` + workflow YAML validation |
+| B. Scope enforcement | `tests/scope/test_scope.py` |
+| C. Installer and lifecycle | installer, updater, lifecycle and workspace-isolation suites |
+| D. Adapters and integration | adapter, integration and docs suites |
+| E. Secret scanning | `tests/security/test_secrets.py` + `tools/scan-secrets.py --all` |
+
+CI uses `contents: read`, pins actions to commit SHAs, and never runs with
+secrets on pull-request code. Every suite is reproducible locally with
+`tests/run-all.sh`.
+
 
 ## License
 

@@ -8,6 +8,11 @@
 # Usage:
 #   ./install.sh [--platform opencode|claude-code|copilot|all] [--workspace PATH]
 #                [--home PATH] [--dry-run] [--force] [--no-hexstrike] [--install-deps]
+#                [--no-workspace]
+#
+# Installation mode is part of the install contract. It is recorded in the
+# manifest header (see write_meta) so update.sh, doctor.sh and uninstall.sh can
+# tell a workspace install from a no-workspace install without guessing.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -31,6 +36,9 @@ warn() { WARN_N=$((WARN_N+1)); printf 'WARN  %s\n' "$*"; }
 fail() { FAIL_N=$((FAIL_N+1)); printf 'FAIL  %s\n' "$*"; }
 die()  { FAIL_N=$((FAIL_N+1)); printf 'FAIL  %s\n' "$*" >&2; exit 1; }
 
+# Print the active install mode, for the header and for tests to assert against.
+mode_label() { if [[ $NO_WORKSPACE -eq 1 ]]; then printf 'no-workspace'; else printf 'workspace'; fi; }
+
 usage() {
   cat <<'EOF'
 Usage: ./install.sh [options]
@@ -44,10 +52,14 @@ Usage: ./install.sh [options]
   --install-deps    Attempt to install missing system dependencies (opt-in)
   --skip PATH       Do not overwrite PATH (repeatable; used by update.sh to keep
                     files the operator edited by hand)
-  --no-workspace    Leave the program workspace completely untouched: do not
-                    scaffold bin/ or _template/. The helper scripts are still
-                    installed in the shared core, so the workflow can call them
-                    from ~/.bug-bounty-operator/core/scripts/ instead.
+  --no-workspace    Install in no-workspace mode: leave the program workspace
+                    completely untouched. No bin/, no _template/, no CLAUDE.md,
+                    no .mcp.json, no .github/ is created, read or modified. The
+                    helper scripts are still installed in the shared core, so the
+                    workflow can call them from
+                    ~/.bug-bounty-operator/core/scripts/ instead. The mode is
+                    recorded in the manifest and preserved by update.sh; to change
+                    modes, run ./uninstall.sh first.
   -h, --help        Show this help
 EOF
 }
@@ -86,7 +98,6 @@ esac
 STATE_DIR="${TARGET_HOME}/.bug-bounty-operator"
 MANIFEST="${STATE_DIR}/manifest.tsv"
 BACKUP_ROOT="${STATE_DIR}/backups"
-
 run() {
   if [[ $DRY_RUN -eq 1 ]]; then printf 'DRY   %s\n' "$*"; else "$@"; fi
 }
@@ -146,6 +157,47 @@ record() { # record <platform> <type> <path> [sha256]
     printf '%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "${4:-}" >>"${MANIFEST}.new"
   fi
   return 0
+}
+
+# ------------------------------------------------------------- manifest header
+# The manifest is a TSV of managed entries plus `# ` comment lines carrying
+# run-level metadata. The header records the install mode (workspace or
+# no-workspace), the adapter set and the core location, so every later lifecycle
+# command reads the mode back instead of guessing it. Comment lines are never
+# parsed as file entries, so entries for adapters this run does not touch stay
+# untouched. Never put credentials or target data here: this file lives in HOME.
+record_meta() { # record_meta <key> <value>
+  run mkdir -p "$STATE_DIR"
+  if [[ $DRY_RUN -eq 0 ]]; then
+    printf '# bbo_meta\t%s\t%s\n' "$1" "$2" >>"${MANIFEST}.new"
+  fi
+  return 0
+}
+
+manifest_meta() { # manifest_meta <manifest> <key>
+  [[ -f "$1" ]] || return 0
+  awk -F'\t' -v key="$2" '$1 == "# bbo_meta" && $2 == key { print $3; exit }' "$1"
+}
+
+# Mode recorded in a manifest. Empty means the manifest predates mode recording;
+# at that time workspace mode was the only mode, so callers treat empty as
+# workspace mode and migrate it on the next install/update.
+manifest_mode() { # manifest_mode [manifest]
+  case "$(manifest_meta "${1:-$MANIFEST}" bbo_mode)" in
+    no-workspace) printf 'no-workspace' ;;
+    workspace)    printf 'workspace' ;;
+    *)            printf '' ;;
+  esac
+}
+
+write_meta() {
+  record_meta schema 2
+  record_meta bbo_mode "$(mode_label)"
+  record_meta bbo_version "$VERSION"
+  record_meta installed_at "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+  record_meta workspace "$WORKSPACE"
+  record_meta core_dir "${STATE_DIR}/core"
+  record_meta platforms "$PLATFORMS"
 }
 
 is_skipped() { # is_skipped <path>
@@ -267,6 +319,20 @@ install_core() {
   pass "shared core installed at ${STATE_DIR#"$TARGET_HOME"/}/core"
 }
 
+# ------------------------------------------------------ workspace-mode helpers
+# The workspace-scoped parts of the Claude Code and Copilot adapters write into
+# the program workspace. In no-workspace mode they must be skipped, never
+# redirected: the point of the flag is that no engagement directory is touched.
+# The capability itself survives in the shared core, so this is reported as a
+# deliberate skip rather than a failure.
+workspace_write_allowed() {
+  if [[ $NO_WORKSPACE -eq 1 ]]; then
+    warn "no-workspace mode: not writing $1 (the shared core is still available)"
+    return 1
+  fi
+  return 0
+}
+
 # --------------------------------------------------------------- opencode add.
 install_opencode() {
   printf '\n== Adapter: OpenCode ==\n'
@@ -326,16 +392,20 @@ install_claude_code() {
   fi
 
   # Project instructions: managed block in the workspace CLAUDE.md.
-  append_managed_block "${WORKSPACE}/CLAUDE.md" "$REPO_ROOT/adapters/claude-code/CLAUDE.fragment.md" claude-code
+  if workspace_write_allowed "workspace CLAUDE.md instructions"; then
+    append_managed_block "${WORKSPACE}/CLAUDE.md" "$REPO_ROOT/adapters/claude-code/CLAUDE.fragment.md" claude-code
+  fi
 
   # MCP: project-scoped .mcp.json, additive merge only.
   if [[ $HEXSTRIKE -eq 1 ]]; then
-    local mcp_file="${WORKSPACE}/.mcp.json"
-    if [[ -e "$mcp_file" ]] && grep -qs 'hexstrike' "$mcp_file"; then
-      pass "hexstrike MCP already declared in .mcp.json (left untouched)"
-      record claude-code preserved "$mcp_file"
-    else
-      install_file "$REPO_ROOT/adapters/claude-code/mcp.hexstrike.json" "$mcp_file" claude-code
+    if workspace_write_allowed "project .mcp.json"; then
+      local mcp_file="${WORKSPACE}/.mcp.json"
+      if [[ -e "$mcp_file" ]] && grep -qs 'hexstrike' "$mcp_file"; then
+        pass "hexstrike MCP already declared in .mcp.json (left untouched)"
+        record claude-code preserved "$mcp_file"
+      else
+        install_file "$REPO_ROOT/adapters/claude-code/mcp.hexstrike.json" "$mcp_file" claude-code
+      fi
     fi
   fi
 }
@@ -343,13 +413,15 @@ install_claude_code() {
 # ----------------------------------------------------------------- copilot add.
 install_copilot() {
   printf '\n== Adapter: GitHub Copilot ==\n'
-  local ghdir="${WORKSPACE}/.github"
   command -v code >/dev/null 2>&1 || warn "VS Code not found; files installed but unverified at runtime"
 
-  install_file "$REPO_ROOT/adapters/github-copilot/copilot-instructions.md" \
-               "${ghdir}/copilot-instructions.md" copilot
-  if [[ -d "$REPO_ROOT/adapters/github-copilot/agents" ]]; then
-    install_tree "$REPO_ROOT/adapters/github-copilot/agents" "${ghdir}/agents" copilot 0
+  if workspace_write_allowed "Copilot repository instructions"; then
+    local ghdir="${WORKSPACE}/.github"
+    install_file "$REPO_ROOT/adapters/github-copilot/copilot-instructions.md" \
+                 "${ghdir}/copilot-instructions.md" copilot
+    if [[ -d "$REPO_ROOT/adapters/github-copilot/agents" ]]; then
+      install_tree "$REPO_ROOT/adapters/github-copilot/agents" "${ghdir}/agents" copilot 0
+    fi
   fi
   warn "Copilot has no skill/permission/subagent parity; limitations documented in docs/COMPATIBILITY.md"
 }
@@ -373,31 +445,31 @@ check_hexstrike() {
 # ----------------------------------------------------------------------- main
 main() {
   printf 'Bug Bounty Operator installer v%s\n' "$VERSION"
-  printf 'repo:      %s\nhome:      %s\nworkspace: %s\nplatforms: %s\n' \
-    "$REPO_ROOT" "$TARGET_HOME" "$WORKSPACE" "${PLATFORMS:-<prompt>}"
-  [[ $DRY_RUN -eq 1 ]] && printf 'mode:      DRY RUN\n'
+  printf 'repo:      %s\nhome:      %s\nworkspace: %s\nplatforms: %s\nmode:      %s\n' \
+    "$REPO_ROOT" "$TARGET_HOME" "$WORKSPACE" "${PLATFORMS:-<prompt>}" "$(mode_label)"
+  [[ $DRY_RUN -eq 1 ]] && printf 'dry run:   yes\n'
 
   check_dependencies
 
-  # Start a fresh manifest; it is promoted to the real one at the end.
-  # Entries belonging to a platform this run does not touch are carried over, so
-  # reinstalling one adapter never orphans another adapter's files.
-  if [[ $DRY_RUN -eq 0 ]]; then
-    run mkdir -p "$STATE_DIR"
-    rm -f "${MANIFEST}.new"
-    if [[ -f "$MANIFEST" ]]; then
-      carried=0
-      while IFS=$'\t' read -r p_plat p_kind p_path p_sha rest; do
-        [[ -n "${p_plat:-}" && "$p_plat" != "core" ]] || continue
-        case ",$PLATFORMS," in
-          *",$p_plat,"*) ;;
-          *) printf '%s\t%s\t%s\t%s\n' "$p_plat" "$p_kind" "$p_path" "${p_sha:-}" >>"${MANIFEST}.new"
-             carried=$((carried+1)) ;;
-        esac
-      done <"$MANIFEST"
-      [[ $carried -gt 0 ]] && pass "kept $carried manifest entries for adapters not selected this run"
+  # A mode switch is a lifecycle decision, not a side effect of a reinstall.
+  # Everything this project installed before is described by the old mode; the
+  # shared core carries over but the workspace-scoped files would be left behind
+  # (switching to no-workspace) or silently recreated (switching out of it). The
+  # safe sequence is uninstall, then install with the mode you want.
+  if [[ -f "$MANIFEST" ]]; then
+    prev_mode="$(manifest_mode "$MANIFEST")"
+    if [[ -n "$prev_mode" && "$prev_mode" != "$(mode_label)" ]]; then
+      hint="./uninstall.sh && ./install.sh"
+      [[ $NO_WORKSPACE -eq 1 ]] && hint="./uninstall.sh && ./install.sh --no-workspace"
+      die "this installation is in '$prev_mode' mode; refusing to switch to '$(mode_label)' automatically. Run: $hint"
+    fi
+    if [[ -z "$prev_mode" ]]; then
+      warn "manifest has no recorded mode (pre-0.2 format); treating it as workspace mode and migrating it"
     fi
   fi
+
+  # Record run-level metadata first: mode, version, adapter set, core location.
+  if [[ $DRY_RUN -eq 0 ]]; then run mkdir -p "$STATE_DIR"; rm -f "${MANIFEST}.new"; fi
 
   if [[ -z "$PLATFORMS" ]]; then
     local detected; detected="$(detect_terminals)"
@@ -416,6 +488,24 @@ main() {
     fi
   fi
   [[ "$PLATFORMS" == "all" ]] && PLATFORMS="opencode,claude-code,copilot"
+
+  write_meta
+
+  # Entries belonging to a platform this run does not touch are carried over, so
+  # reinstalling one adapter never orphans another adapter's files. Comment lines
+  # (metadata) are never carried: write_meta above re-emits them for this run.
+  if [[ $DRY_RUN -eq 0 && -f "$MANIFEST" ]]; then
+    carried=0
+    while IFS=$'\t' read -r p_plat p_kind p_path p_sha rest; do
+      [[ -n "${p_plat:-}" && "$p_plat" != "# bbo_meta" && "$p_plat" != "core" ]] || continue
+      case ",$PLATFORMS," in
+        *",$p_plat,"*) ;;
+        *) printf '%s\t%s\t%s\t%s\n' "$p_plat" "$p_kind" "$p_path" "${p_sha:-}" >>"${MANIFEST}.new"
+           carried=$((carried+1)) ;;
+      esac
+    done <"$MANIFEST"
+    [[ $carried -gt 0 ]] && pass "kept $carried manifest entries for adapters not selected this run"
+  fi
 
   install_core
   case ",$PLATFORMS," in *,opencode,*)     install_opencode ;; esac

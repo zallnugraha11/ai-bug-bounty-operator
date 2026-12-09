@@ -90,6 +90,22 @@ as a documentation assistant in this project, not as the operator.
 - Evidence hygiene and report standards come from the same files.
 - Reports are drafts everywhere; no adapter can submit one.
 
+## Installation mode support
+
+The lifecycle scripts do not treat the three platforms differently when it comes
+to workspace ownership. Mode behaviour is shared:
+
+| Behaviour | OpenCode | Claude Code | GitHub Copilot |
+| --- | --- | --- | --- |
+| Global files installed under `--no-workspace` | yes | yes | n/a (no global files) |
+| Workspace files installed under `--no-workspace` | none | none (no `CLAUDE.md` block, no `.mcp.json`) | none (no `.github/`) |
+| Workspace files installed in workspace mode | none | `CLAUDE.md`, `.mcp.json` | `.github/copilot-instructions.md` |
+
+So `--no-workspace` is not "install nothing into the workspace for OpenCode and
+still write the others": it is workspace-neutral for every adapter. Copilot is
+entirely workspace-scoped, so in no-workspace mode its instructions are skipped
+and reported as a `WARN`; this is documented rather than hidden.
+
 ## Testing status by platform
 
 | Platform | Tests run | Result |
@@ -100,4 +116,6 @@ as a documentation assistant in this project, not as the operator.
 
 `tests/adapters/test_adapters.sh` produces the platform rows above. It asserts
 format and consistency, which is all that can be asserted without the terminals
-installed.
+installed. Lifecycle behaviour in both modes is covered by
+`tests/lifecycle/test_lifecycle.sh` and `tests/lifecycle/test_workspace_isolation.sh`,
+which do not depend on any terminal being installed.

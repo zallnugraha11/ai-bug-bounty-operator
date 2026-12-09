@@ -18,11 +18,14 @@ run() { # run <label> <command...>
 
 run "scope enforcement"   python3 -I "$REPO_ROOT/tests/scope/test_scope.py"
 run "integration"         python3 -I "$REPO_ROOT/tests/integration/test_workflow.py"
+run "docs and CI"         python3 -I "$REPO_ROOT/tests/integration/test_docs.py"
 run "adapters"            bash "$REPO_ROOT/tests/adapters/test_adapters.sh"
 run "installer"           bash "$REPO_ROOT/tests/installer/test_installer.sh"
 run "updater"             bash "$REPO_ROOT/tests/installer/test_updater.sh"
+run "lifecycle"           bash "$REPO_ROOT/tests/lifecycle/test_lifecycle.sh"
+run "workspace isolation" bash "$REPO_ROOT/tests/lifecycle/test_workspace_isolation.sh"
 run "secret scanner"      python3 -I "$REPO_ROOT/tests/security/test_secrets.py"
-run "syntax"              bash -c "for f in $REPO_ROOT/*.sh $REPO_ROOT/tests/*/*.sh; do bash -n \"\$f\" || exit 1; done"
+run "syntax"              bash "$REPO_ROOT/tests/static/check_syntax.sh"
 
 printf '\n=================================\n'
 if ((${#FAILED[@]})); then

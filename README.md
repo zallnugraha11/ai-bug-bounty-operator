@@ -10,7 +10,7 @@ testing, validation, severity scoring, vulnerability chaining, and report
 drafting. It never submits a report for you.
 
 ```bash
-git clone <your-private-repo-url> bug-bounty-operator
+git clone https://github.com/zallnugraha11/ai-bug-bounty-operator.git
 cd bug-bounty-operator
 ./install.sh
 ./doctor.sh

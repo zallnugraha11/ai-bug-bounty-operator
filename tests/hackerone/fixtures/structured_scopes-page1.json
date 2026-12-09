@@ -1,0 +1,82 @@
+{
+  "data": [
+    {
+      "id": "101",
+      "type": "structured-scope",
+      "attributes": {
+        "asset_type": "URL",
+        "asset_identifier": "https://api.example.com",
+        "eligible_for_bounty": true,
+        "eligible_for_submission": true,
+        "instruction": "This is our API",
+        "max_severity": "critical",
+        "created_at": "2024-01-01T00:00:00.000Z",
+        "updated_at": "2024-06-01T00:00:00.000Z",
+        "confidentiality_requirement": "high",
+        "integrity_requirement": "high",
+        "availability_requirement": "high"
+      }
+    },
+    {
+      "id": "102",
+      "type": "structured-scope",
+      "attributes": {
+        "asset_type": "WILDCARD",
+        "asset_identifier": "*.example.com",
+        "eligible_for_bounty": true,
+        "eligible_for_submission": true,
+        "instruction": "All subdomains",
+        "max_severity": "high",
+        "created_at": "2024-01-01T00:00:00.000Z",
+        "updated_at": "2024-06-01T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "103",
+      "type": "structured-scope",
+      "attributes": {
+        "asset_type": "DOMAIN",
+        "asset_identifier": "example.com",
+        "eligible_for_bounty": true,
+        "eligible_for_submission": true,
+        "instruction": "Apex host only",
+        "max_severity": "medium",
+        "created_at": "2024-01-01T00:00:00.000Z",
+        "updated_at": "2024-06-01T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "104",
+      "type": "structured-scope",
+      "attributes": {
+        "asset_type": "URL",
+        "asset_identifier": "https://legacy.example.com",
+        "eligible_for_bounty": false,
+        "eligible_for_submission": true,
+        "instruction": "Research welcome, no bounty",
+        "max_severity": "low",
+        "created_at": "2024-01-01T00:00:00.000Z",
+        "updated_at": "2024-06-01T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "105",
+      "type": "structured-scope",
+      "attributes": {
+        "asset_type": "URL",
+        "asset_identifier": "https://internal.example.com",
+        "eligible_for_bounty": true,
+        "eligible_for_submission": false,
+        "instruction": "Internal only, do not test",
+        "max_severity": "critical",
+        "created_at": "2024-01-01T00:00:00.000Z",
+        "updated_at": "2024-06-01T00:00:00.000Z"
+      }
+    }
+  ],
+  "links": {
+    "self": "https://api.hackerone.com/v1/hackers/programs/acme/structured_scopes?page%5Bnumber%5D=1&page%5Bsize%5D=5",
+    "next": "https://api.hackerone.com/v1/hackers/programs/acme/structured_scopes?page%5Bnumber%5D=2&page%5Bsize%5D=5",
+    "last": "https://api.hackerone.com/v1/hackers/programs/acme/structured_scopes?page%5Bnumber%5D=2&page%5Bsize%5D=5"
+  }
+}

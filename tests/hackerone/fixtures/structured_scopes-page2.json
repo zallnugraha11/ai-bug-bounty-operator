@@ -1,0 +1,32 @@
+{
+  "data": [
+    {
+      "id": "106",
+      "type": "structured-scope",
+      "attributes": {
+        "asset_type": "IP",
+        "asset_identifier": "203.0.113.10",
+        "eligible_for_bounty": true,
+        "eligible_for_submission": true,
+        "instruction": null,
+        "max_severity": "high",
+        "created_at": "2024-01-01T00:00:00.000Z",
+        "updated_at": "2024-06-01T00:00:00.000Z"
+      }
+    },
+    {
+      "id": "107",
+      "type": "structured-scope",
+      "attributes": {
+        "asset_type": "WILDCARD",
+        "asset_identifier": "*.staging.example.com",
+        "eligible_for_bounty": true,
+        "instruction": "Eligibility flag missing in this fixture on purpose",
+        "max_severity": "high",
+        "created_at": "2024-01-01T00:00:00.000Z",
+        "updated_at": "2024-06-01T00:00:00.000Z"
+      }
+    }
+  ],
+  "links": {}
+}

@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local/opencode/schemas/hackerone-program.schema.json",
+  "title": "Normalized HackerOne Program (API handoff model)",
+  "description": "Normalized model produced by the Program Intelligence phase from the official HackerOne Hacker API (read-only). This is the internal handoff other agents consume; they never call the HackerOne API themselves. Scope semantics are fail-closed: only eligible_for_submission=true is in scope, eligible_for_bounty=false is never a bounty target, and scope exclusions are report categories, not host rules.",
+  "type": "object",
+  "required": ["schema_version", "retrieved_at", "program", "scope", "scope_exclusions"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "retrieved_at": { "type": "string", "format": "date-time" },
+    "program": {
+      "type": "object",
+      "required": ["handle", "name", "url", "policy"],
+      "properties": {
+        "handle": { "type": "string", "minLength": 1 },
+        "name": { "type": ["string", "null"] },
+        "id": { "type": ["string", "null"] },
+        "url": { "type": ["string", "null"], "format": "uri" },
+        "policy_url": { "type": ["string", "null"], "format": "uri" },
+        "policy": { "type": ["string", "null"] },
+        "state": { "type": ["string", "null"] },
+        "submission_state": { "type": ["string", "null"] },
+        "currency": { "type": ["string", "null"] },
+        "triage_active": { "type": ["boolean", "null"] },
+        "started_accepting_at": { "type": ["string", "null"] },
+        "offers_bounties": { "type": ["boolean", "null"] },
+        "open_scope": { "type": ["boolean", "null"] },
+        "fast_payments": { "type": ["boolean", "null"] },
+        "gold_standard_safe_harbor": { "type": ["boolean", "null"] },
+        "safe_harbor": { "type": ["boolean", "null"] },
+        "last_updated_at": { "type": ["string", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "scope": {
+      "type": "object",
+      "required": ["in_scope", "out_of_scope", "assets_by_type"],
+      "properties": {
+        "in_scope": { "type": "array", "items": { "$ref": "#/$defs/asset" } },
+        "out_of_scope": { "type": "array", "items": { "$ref": "#/$defs/asset" } },
+        "assets_by_type": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": { "$ref": "#/$defs/asset" }
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "scope_exclusions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["category", "details"],
+        "properties": {
+          "id": { "type": ["string", "null"] },
+          "category": { "type": ["string", "null"] },
+          "details": { "type": ["string", "null"] },
+          "created_at": { "type": ["string", "null"] },
+          "updated_at": { "type": ["string", "null"] }
+        },
+        "additionalProperties": true
+      }
+    },
+    "weaknesses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "description"],
+        "properties": {
+          "id": { "type": ["string", "null"] },
+          "name": { "type": ["string", "null"] },
+          "description": { "type": ["string", "null"] },
+          "external_id": { "type": ["string", "null"] },
+          "created_at": { "type": ["string", "null"] }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "asset": {
+      "type": "object",
+      "required": ["asset_identifier", "type", "eligible_for_bounty", "eligible_for_submission"],
+      "properties": {
+        "structured_scope_id": { "type": ["string", "null"] },
+        "asset_identifier": { "type": "string", "minLength": 1 },
+        "value": { "type": "string" },
+        "asset_type_raw": { "type": ["string", "null"] },
+        "type": {
+          "type": "string",
+          "enum": ["domain", "wildcard", "url", "ip", "cidr", "api", "mobile", "source", "hardware", "other"]
+        },
+        "eligible_for_bounty": { "type": ["boolean", "null"] },
+        "eligible_for_submission": { "type": ["boolean", "null"] },
+        "max_severity": { "type": ["string", "null"] },
+        "instruction": { "type": ["string", "null"] },
+        "created_at": { "type": ["string", "null"] },
+        "updated_at": { "type": ["string", "null"] },
+        "confidentiality_requirement": { "type": ["string", "null"] },
+        "integrity_requirement": { "type": ["string", "null"] },
+        "availability_requirement": { "type": ["string", "null"] }
+      },
+      "additionalProperties": true
+    }
+  }
+}

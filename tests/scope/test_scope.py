@@ -74,6 +74,11 @@ CASES: list[tuple[str, list[str], list[str], str, int, bool]] = [
     ("case-insensitive host",           ["Example.COM"], [], "https://EXAMPLE.com/", IN_SCOPE, False),
     ("trailing dot normalised",         ["example.com"], [], "https://example.com./", IN_SCOPE, False),
     ("unrelated host rejected",         ["example.com"], [], "https://unrelated.org/", OUT_OF_SCOPE, False),
+    # HackerOne structured-scope URL assets publish no path
+    # (https://api.example.com); such a rule means the whole host, and
+    # an out-of-scope URL asset must override a broader wildcard.
+    ("url asset no-path matches root",  ["https://api.example.com"], [], "https://api.example.com/", IN_SCOPE, False),
+    ("url out-rule overrides wildcard", ["*.example.com"], ["https://internal.example.com"], "https://internal.example.com/", OUT_OF_SCOPE, False),
 ]
 
 

@@ -10,6 +10,15 @@ URL, a public bug bounty page, or a search result is not authorization.
 2. The structured manifest at `scope/program-intelligence.json`.
 3. The derived text rules at `scope/in-scope.txt` and `scope/out-of-scope.txt`.
 
+When the manifest was produced from the official HackerOne API
+(`hackerone-api.py fetch-program`, see `docs/HACKERONE-API.md`), the
+`hackerone` block inside the manifest and `scope/hackerone-snapshot.json`
+carry the API snapshot (`retrieved_at`, `fetch_status`, policy SHA-256,
+structured scopes, scope exclusions, weaknesses). The policy text in
+the API `policy` attribute is written verbatim to `scope/policy.md`;
+if it and the program page disagree, stop and re-fetch — the policy
+stays authoritative and the API never widens it.
+
 If they disagree, the JSON manifest is authoritative, but the discrepancy must be
 fixed before testing. If the policy itself is ambiguous, stop.
 
@@ -37,6 +46,35 @@ example.com
 
 This prevents a broad wildcard from silently authorizing an asset the program
 did not intend to include.
+
+## HackerOne API eligibility and freshness
+
+API-derived manifests are enforced fail-closed on two extra axes:
+
+- **Eligibility.** Only structured scopes with
+  `eligible_for_submission=true` enter `in_scope`. `false` or a missing
+  flag is out of scope, and `scope-check.py` re-checks this itself: an
+  asset flagged `eligible_for_submission=false` in the manifest is
+  treated as out-of-scope even if a hand-edited manifest lists it as
+  in-scope. Assets with `eligible_for_bounty=false` (but submittable)
+  stay research-visible with `bounty_eligible=false`; they must never
+  be promoted as bounty targets.
+- **Freshness.** If the snapshot's `fetch_status` is not `ok`, or
+  `retrieved_at` is missing/unparsable, or the snapshot is older than
+  `snapshot_ttl_hours` (default 24h; override with `--max-age-hours`
+  or `BBO_SCOPE_MAX_AGE_HOURS`), the gate exits `2` and authorizes
+  nothing. Stale or failed API data is never assumed to still be
+  valid scope. Refresh with
+  `hackerone-api.py fetch-program <handle> --program-dir <dir>`.
+  `--allow-stale` is an explicit, recorded operator override — never
+  use it to authorize testing on scope you have not re-verified.
+
+Scope exclusions from the API (`scope_exclusions`) are report-category
+exclusions, not host rules: they are preserved in the manifest and
+`testing_rules.notes`, and are never converted into out-of-scope
+assets. A URL structured scope with no path
+(`https://api.example.com`) means the whole host, so such an asset in
+`out_of_scope` correctly overrides a broader in-scope wildcard.
 
 ## Out-of-scope precedence
 
@@ -113,6 +151,8 @@ Before active testing, confirm:
 - [ ] Out-of-scope vulnerability classes are recorded.
 - [ ] The scope self-check passes for representative assets.
 - [ ] The orchestrator has read the policy, not only the subagent summary.
+- [ ] API-derived manifests: `hackerone.fetch_status` is `ok` and the snapshot is within its TTL (`retrieved_at` fresh).
+- [ ] API-derived manifests: no `in_scope` asset has `eligible_for_submission=false`; bounty-ineligible assets are not being treated as bounty targets.
 
 ## Conservative defaults
 

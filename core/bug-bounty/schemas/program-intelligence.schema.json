@@ -28,6 +28,14 @@
         "url": { "type": "string", "format": "uri" },
         "policy_url": { "type": "string", "format": "uri" },
         "state": { "type": "string" },
+        "submission_state": { "type": ["string", "null"] },
+        "currency": { "type": ["string", "null"] },
+        "triage_active": { "type": ["boolean", "null"] },
+        "started_accepting_at": { "type": ["string", "null"] },
+        "offers_bounties": { "type": ["boolean", "null"] },
+        "open_scope": { "type": ["boolean", "null"] },
+        "fast_payments": { "type": ["boolean", "null"] },
+        "gold_standard_safe_harbor": { "type": ["boolean", "null"] },
         "safe_harbor": { "type": ["boolean", "null"] }
       },
       "additionalProperties": true
@@ -124,6 +132,38 @@
     "sources": {
       "type": "array",
       "items": { "type": "string" }
+    },
+    "hackerone": {
+      "type": "object",
+      "description": "Present only in API-derived manifests (official HackerOne Hacker API, read-only). scope-check.py fails closed when fetch_status is not ok or the snapshot is older than snapshot_ttl_hours.",
+      "required": ["fetch_status", "retrieved_at"],
+      "properties": {
+        "source": { "type": "string" },
+        "fetch_status": { "type": "string", "enum": ["ok", "failed"] },
+        "retrieved_at": { "type": "string", "format": "date-time" },
+        "snapshot_ttl_hours": { "type": "number", "exclusiveMinimum": 0 },
+        "program_last_updated_at": { "type": ["string", "null"] },
+        "policy_sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+        "counts": { "type": "object", "additionalProperties": true },
+        "assets_by_type": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 0 }
+        },
+        "scope_exclusions": {
+          "type": "array",
+          "description": "Report-category exclusions (not host rules; never converted into out_of_scope assets).",
+          "items": { "$ref": "#/$defs/scope_exclusion" }
+        },
+        "weaknesses": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/weakness" }
+        },
+        "structured_scopes": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/structured_scope" }
+        }
+      },
+      "additionalProperties": true
     }
   },
   "additionalProperties": true,
@@ -149,7 +189,61 @@
         "disallowed_methods": {
           "type": "array",
           "items": { "type": "string" }
-        }
+        },
+        "asset_identifier": { "type": "string" },
+        "asset_type_raw": { "type": ["string", "null"] },
+        "structured_scope_id": { "type": ["string", "null"] },
+        "eligible_for_bounty": { "type": ["boolean", "null"] },
+        "eligible_for_submission": { "type": ["boolean", "null"] },
+        "bounty_eligible": { "type": ["boolean", "null"] },
+        "max_severity": { "type": ["string", "null"] },
+        "instruction": { "type": ["string", "null"] },
+        "updated_at": { "type": ["string", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "scope_exclusion": {
+      "type": "object",
+      "required": ["id", "category", "details"],
+      "properties": {
+        "id": { "type": ["string", "null"] },
+        "category": { "type": ["string", "null"] },
+        "details": { "type": ["string", "null"] },
+        "created_at": { "type": ["string", "null"] },
+        "updated_at": { "type": ["string", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "weakness": {
+      "type": "object",
+      "required": ["id", "name", "description"],
+      "properties": {
+        "id": { "type": ["string", "null"] },
+        "name": { "type": ["string", "null"] },
+        "description": { "type": ["string", "null"] },
+        "external_id": { "type": ["string", "null"] },
+        "created_at": { "type": ["string", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "structured_scope": {
+      "type": "object",
+      "required": ["asset_identifier", "type"],
+      "properties": {
+        "structured_scope_id": { "type": ["string", "null"] },
+        "asset_identifier": { "type": "string", "minLength": 1 },
+        "value": { "type": "string" },
+        "asset_type_raw": { "type": ["string", "null"] },
+        "type": {
+          "type": "string",
+          "enum": ["domain", "wildcard", "url", "ip", "cidr", "api", "mobile", "source", "hardware", "other"]
+        },
+        "eligible_for_bounty": { "type": ["boolean", "null"] },
+        "eligible_for_submission": { "type": ["boolean", "null"] },
+        "max_severity": { "type": ["string", "null"] },
+        "instruction": { "type": ["string", "null"] },
+        "created_at": { "type": ["string", "null"] },
+        "updated_at": { "type": ["string", "null"] }
       },
       "additionalProperties": true
     }

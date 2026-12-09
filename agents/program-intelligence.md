@@ -1,5 +1,5 @@
 ---
-description: Reads a HackerOne program page and policy, extracts in-scope and out-of-scope assets, testing rules, rate limits, and produces a validated scope manifest. Never performs active testing.
+description: Reads a HackerOne program via the official HackerOne Hacker API (read-only) or program page/policy, extracts in-scope and out-of-scope assets, testing rules, rate limits, and produces a validated scope manifest. Sole HackerOne API caller. Never performs active testing.
 mode: subagent
 steps: 60
 permissions:
@@ -133,6 +133,64 @@ If the URL is not a HackerOne program URL, stop and report the expected format.
 
 ## 1. Collect policy sources
 
+**You are the only component allowed to call the HackerOne API.** No
+other agent may call it or handle its credentials; they consume the
+normalized snapshot you write under `scope/`. The integration is
+read-only (`GET` only — no report submission, no program/scope
+changes, no credential operations).
+
+### 1a. Official HackerOne Hacker API (preferred when credentials are set)
+
+Credentials resolve automatically, in order: environment
+(`H1_USERNAME`/`H1_API_TOKEN`, legacy `HACKERONE_API_*` also works) →
+one-time local store (OS keychain / `pass` / `0600` file under
+`~/.bug-bounty-operator/`, entered once by the researcher via
+`setup-hackerone-credentials.py` in their own terminal). If
+`auth-check` reports credentials are not configured, **instruct the
+user to run that setup script once themselves — never ask for the
+token in chat, never prompt for it, never handle it.** When
+credentials resolve, fetch everything through the bundled client —
+never hand-roll curl with the token, and never print, log, or store it:
+
+```bash
+python3 ~/.bug-bounty-operator/core/scripts/hackerone-api.py auth-check
+python3 ~/.bug-bounty-operator/core/scripts/hackerone-api.py fetch-program <handle> \
+  --program-dir <program-workspace>
+```
+
+(from a repo checkout use `python3 core/scripts/hackerone-api.py …`.)
+This implements, read-only and paginated:
+`GET /v1/hackers/programs`, `GET /v1/hackers/programs/{handle}`,
+`GET …/structured_scopes`, `GET …/scope_exclusions`,
+`GET …/weaknesses` (600 req/min reads, 50 req/min structured scopes,
+429/`Retry-After` backoff built in). On success it writes
+`scope/policy.md` (API policy verbatim), `scope/api-*.json` raw
+payloads, `scope/hackerone-snapshot.json`, and a draft
+`scope/program-intelligence.json` + text rules. On any failure it
+exits non-zero, leaves the previous manifest untouched, and records
+`scope/hackerone-fetch-error.json` — then fall back to §1b and tell
+the orchestrator; never treat a failed/partial fetch as valid scope.
+
+Then apply the API scope semantics (fail closed):
+
+- structured scope is in-scope **only** if `eligible_for_submission`
+  is exactly `true`; `false`/missing ⇒ out-of-scope;
+- `eligible_for_bounty=false` ⇒ keep in-scope for research but flag
+  `bounty_eligible=false` — never promote it as a bounty target;
+- preserve `asset_type_raw`, normalized `type`, `max_severity`,
+  `instruction`, and `structured_scope_id` on every asset; a
+  `DOMAIN` stays exact and a `WILDCARD` stays subdomains-only;
+- `scope_exclusions` are report categories: record them in
+  `testing_rules.notes` and the `hackerone.scope_exclusions` block;
+  never convert them into out-of-scope host rules;
+- keep the `hackerone` block (`fetch_status: ok`, `retrieved_at`,
+  `snapshot_ttl_hours`) intact — `scope-check.py` fails closed on
+  stale/failed snapshots. Confirm `testing_rules` and `rate_limits`
+  against `scope/policy.md` prose (the API does not carry technique
+  rules) before finishing §3.
+
+### 1b. Program page fallback (no API credentials, or API failure)
+
 Use conservative, low-volume fetches only against HackerOne itself (not the target assets):
 
 ```bash
@@ -142,14 +200,7 @@ curl -L --compressed --max-time 30 -A 'Mozilla/5.0 (compatible; authorized-bug-b
   'https://hackerone.com/<handle>/policy' -o scope/raw-policy.html
 ```
 
-Also try the HackerOne API only if `HACKERONE_API_USERNAME` and `HACKERONE_API_TOKEN` are already present in the environment:
-
-```bash
-curl -sS --max-time 30 -u "$HACKERONE_API_USERNAME:$HACKERONE_API_TOKEN" \
-  'https://api.hackerone.com/v1/hackers/programs/<handle>' -o scope/api-program.json
-```
-
-Never print, log, or store the token. If the page is a JavaScript challenge, login wall, or CAPTCHA, stop and ask the user for a policy export. Do not guess scope from search results or third-party summaries.
+Never print, log, or store any token. If the page is a JavaScript challenge, login wall, or CAPTCHA, stop and ask the user for a policy export. Do not guess scope from search results or third-party summaries.
 
 ## 2. Extract the policy
 
@@ -204,6 +255,14 @@ Asset object:
 
 Allowed `type` values: `domain`, `wildcard`, `url`, `ip`, `cidr`, `api`, `mobile`, `source`, `hardware`, `other`.
 
+For API-derived manifests, also keep on each asset: `asset_identifier`,
+`asset_type_raw`, `structured_scope_id`, `eligible_for_bounty`,
+`eligible_for_submission`, `bounty_eligible`, `max_severity`,
+`instruction`, `updated_at` — and keep the top-level `hackerone` block
+(fetch status, `retrieved_at`, TTL, counts, `assets_by_type`,
+`scope_exclusions`, `weaknesses`). Do not invent eligibility: unknown
+means out-of-scope.
+
 Scope semantics:
 - `example.com` is an exact host.
 - `*.example.com` is subdomains only.
@@ -230,6 +289,7 @@ These files must agree with the JSON. If they disagree, the JSON is authoritativ
    - URL rule: the URL itself.
 3. Write `scope/scope-selfcheck.txt` with the commands and results.
 4. Confirm that at least one in-scope rule exists. If not, set `confidence: low`, add an `unknowns` entry, and tell the orchestrator to stop.
+5. For API-derived manifests, confirm `hackerone.fetch_status` is `ok` and the snapshot is fresh (within `snapshot_ttl_hours`); otherwise tell the orchestrator active testing is not authorized until `fetch-program` is re-run.
 
 The scope gate is:
 

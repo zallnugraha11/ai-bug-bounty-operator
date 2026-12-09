@@ -76,13 +76,33 @@ Disable all MCP handling with `./install.sh --no-hexstrike`.
 
 ## Environment variables
 
-No secrets are read from files this project installs. If your workflow needs
-credentials (for example a HackerOne API token to read a policy), put them in
-your shell environment, never in the repository:
+No secrets are read from files this project installs or from the repository.
+For the official HackerOne API integration (read-only; see
+[HACKERONE-API.md](HACKERONE-API.md)), enter credentials **once** with the
+bundled setup script — run it yourself in your own terminal, never through
+an agent chat:
 
 ```bash
-export HACKERONE_API_TOKEN="$(pass show hackerone/api)"
+python3 ~/.bug-bounty-operator/core/scripts/setup-hackerone-credentials.py
 ```
+
+It stores them in your OS keychain (`secret-tool`), your `pass` store, or a
+`0600` file at `~/.bug-bounty-operator/hackerone-credentials.env` — always
+outside the repo/workspace — and every later agent run picks them up
+automatically. Environment variables still work and take precedence when set:
+
+```bash
+export H1_USERNAME="<your HackerOne username>"
+export H1_API_TOKEN="$(pass show hackerone/api)"
+```
+
+Legacy aliases `HACKERONE_API_USERNAME` / `HACKERONE_API_TOKEN` still work.
+Only the Program Intelligence phase uses them (via
+`core/scripts/hackerone-api.py`); other agents consume the normalized
+`scope/` snapshot and never see credentials. `BBO_SCOPE_MAX_AGE_HOURS`
+optionally overrides how old an API-derived scope snapshot may be before
+`scope-check.py` fails closed (default: the manifest's
+`snapshot_ttl_hours`, else 24h).
 
 `.gitignore` blocks `.env`, `auth.json`, `cookies.json`, session state, HAR files
 and anything under a program's `evidence/`, `scope/` or `reports/` directories.

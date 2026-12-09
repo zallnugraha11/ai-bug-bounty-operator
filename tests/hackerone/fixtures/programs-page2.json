@@ -1,0 +1,25 @@
+{
+  "data": [
+    {
+      "id": 11,
+      "type": "program",
+      "attributes": {
+        "handle": "initech",
+        "name": "Initech",
+        "currency": "eur",
+        "policy": "Initech policy.",
+        "submission_state": "closed",
+        "triage_active": null,
+        "state": "public_mode",
+        "offers_bounties": false,
+        "open_scope": false,
+        "fast_payments": false,
+        "gold_standard_safe_harbor": false
+      }
+    }
+  ],
+  "links": {
+    "self": "https://api.hackerone.com/v1/hackers/programs?page%5Bnumber%5D=2&page%5Bsize%5D=2",
+    "last": "https://api.hackerone.com/v1/hackers/programs?page%5Bnumber%5D=2&page%5Bsize%5D=2"
+  }
+}

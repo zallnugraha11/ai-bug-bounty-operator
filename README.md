@@ -74,6 +74,12 @@ Helper commands, once installed:
 ~/.bug-bounty-operator/core/scripts/new-program.sh <program-slug>
 ~/.bug-bounty-operator/core/scripts/cvss.py 'CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H'
 ~/.bug-bounty-operator/core/scripts/validate-setup.py
+# Official HackerOne API (read-only; Program Intelligence only).
+# One-time credential entry (run it yourself once, never via agent chat;
+# stored outside the repo — in keychain/pass or a 0600 file in
+# ~/.bug-bounty-operator/ — then every run finds them automatically):
+~/.bug-bounty-operator/core/scripts/setup-hackerone-credentials.py
+~/.bug-bounty-operator/core/scripts/hackerone-api.py fetch-program <handle> --program-dir <program-dir>
 ```
 
 ## Maintenance
@@ -130,6 +136,7 @@ Missing tools are reported by `doctor.sh`, never silently assumed.
 - [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md) — what each terminal can and cannot do
 - [docs/SAFETY.md](docs/SAFETY.md) — authorization model and hard limits
 - [docs/WORKFLOW.md](docs/WORKFLOW.md) — the 10-phase execution contract
+- [docs/HACKERONE-API.md](docs/HACKERONE-API.md) — official HackerOne API integration (read-only)
 
 ## Continuous integration
 

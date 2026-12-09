@@ -22,6 +22,7 @@ storage-state.json
 state.json
 .hackerone/
 hackerone-session*
+hackerone-credentials.env
 *.har
 
 # --- Target-specific research data (stays on the operator's machine) -------
@@ -31,6 +32,9 @@ hackerone-session*
 **/workspace.json
 **/scope/policy.md
 **/scope/raw-*.html
+**/scope/api-*.json
+**/scope/hackerone-*.json
+**/scope/.hackerone-cache/
 **/scope/program-intelligence.json
 **/scope/in-scope.txt
 **/scope/out-of-scope.txt

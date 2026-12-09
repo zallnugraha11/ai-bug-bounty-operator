@@ -327,5 +327,28 @@ pass "available: ${present[*]:-none}"
 ((${#missing[@]})) && warn "missing: ${missing[*]} (fallbacks in docs/ARCHITECTURE.md)"
 
 echo
+echo "== HackerOne API (official, read-only) =="
+h1_cli="$REPO_ROOT/core/scripts/hackerone-api.py"
+if [[ -f "$h1_cli" ]]; then
+  pass "HackerOne API CLI present: core/scripts/hackerone-api.py (Program Intelligence only)"
+else
+  fail "HackerOne API CLI missing: core/scripts/hackerone-api.py"
+fi
+h1_configured=0
+[[ -n "${H1_USERNAME:-}" && -n "${H1_API_TOKEN:-}" ]] && h1_configured=1
+[[ -n "${HACKERONE_API_USERNAME:-}" && -n "${HACKERONE_API_TOKEN:-}" ]] && h1_configured=1
+[[ -f "${TARGET_HOME}/.bug-bounty-operator/hackerone-credentials.env" ]] && h1_configured=1
+[[ -f "${TARGET_HOME}/.password-store/hackerone/api.gpg" ]] && h1_configured=1
+if command -v secret-tool >/dev/null 2>&1 \
+   && secret-tool lookup service bug-bounty-operator account hackerone-token >/dev/null 2>&1; then
+  h1_configured=1
+fi
+if [[ $h1_configured -eq 1 ]]; then
+  pass "HackerOne API credentials configured (env or one-time local store; values never printed)"
+else
+  warn "HackerOne API credentials not configured; run setup-hackerone-credentials.py once, or Program Intelligence uses the HTML fallback (see docs/HACKERONE-API.md)"
+fi
+
+echo
 printf 'RESULT  PASS=%d WARN=%d FAIL=%d\n' "$PASS_N" "$WARN_N" "$FAIL_N"
 [[ $FAIL_N -eq 0 ]] && { echo "Status: HEALTHY"; exit 0; } || { echo "Status: NEEDS ATTENTION"; exit 1; }

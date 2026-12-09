@@ -43,7 +43,27 @@ scope gate and the validation gate are mandatory.
 
 The `program-intelligence` agent must:
 
-- fetch the HackerOne program page and policy;
+- fetch the program via the official HackerOne Hacker API when
+  credentials are configured — env `H1_USERNAME`/`H1_API_TOKEN` or the
+  one-time local store the researcher sets up once with
+  `setup-hackerone-credentials.py` (the only API caller in the whole
+  workflow; read-only GETs, see `docs/HACKERONE-API.md`). If neither
+  is configured, tell the user to run setup once themselves; never
+  ask for a token in chat:
+
+  ```bash
+  python3 ~/.bug-bounty-operator/core/scripts/hackerone-api.py fetch-program <handle> --program-dir <program-dir>
+  ```
+
+  This writes `scope/policy.md` (API policy verbatim),
+  `scope/program-intelligence.json` (incl. the `hackerone` snapshot
+  block with `retrieved_at`/`snapshot_ttl_hours`), the text rule
+  files, `scope/hackerone-snapshot.json`, and raw `scope/api-*.json`.
+  Only `eligible_for_submission=true` structured scopes enter
+  in-scope; scope exclusions stay report categories. If the API is
+  unavailable or credentials are absent, fall back to the program
+  page fetch below and mark confidence accordingly — never guess;
+- fetch the HackerOne program page and policy (fallback / cross-check);
 - preserve the raw policy and a normalized `policy.md`;
 - extract in-scope and out-of-scope assets;
 - extract testing restrictions, rate limits, notification rules, and test-account rules;
@@ -51,8 +71,10 @@ The `program-intelligence` agent must:
 - generate `in-scope.txt` and `out-of-scope.txt`;
 - run an offline scope self-check.
 
-**Gate:** if the policy cannot be read, if the in-scope list is empty, or if
-active testing is prohibited, the engagement stops before recon.
+**Gate:** if the policy cannot be read, if the in-scope list is empty, if
+active testing is prohibited, or if an API-derived snapshot is stale
+or failed and cannot be refreshed, the engagement stops before recon
+(`scope-check.py` fails closed on stale snapshots).
 
 ## Phase 2 — Reconnaissance
 

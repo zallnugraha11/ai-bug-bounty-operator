@@ -284,7 +284,7 @@ def check_payload_library() -> None:
 
 def check_schemas_and_templates() -> None:
     schema_dir = BUG_BOUNTY_DIR / "schemas"
-    for name in ("program-intelligence.schema.json", "finding.schema.json", "evidence-manifest.schema.json"):
+    for name in ("program-intelligence.schema.json", "hackerone-program.schema.json", "finding.schema.json", "evidence-manifest.schema.json"):
         path = schema_dir / name
         if not path.is_file():
             fail(f"schema missing: {path}")

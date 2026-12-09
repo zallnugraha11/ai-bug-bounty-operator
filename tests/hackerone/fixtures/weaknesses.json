@@ -1,0 +1,25 @@
+{
+  "data": [
+    {
+      "id": "1337",
+      "type": "weakness",
+      "attributes": {
+        "name": "Cross-Site Request Forgery (CSRF)",
+        "description": "The web application does not properly verify whether a well-formed, valid, consistent request was intentionally provided by the user who submitted the request.",
+        "created_at": "2016-02-02T04:05:06.000Z",
+        "external_id": "cwe-352"
+      }
+    },
+    {
+      "id": "1338",
+      "type": "weakness",
+      "attributes": {
+        "name": "SQL Injection",
+        "description": "The software constructs all or part of an SQL command using externally-influenced input from an upstream component.",
+        "created_at": "2016-03-02T04:05:06.000Z",
+        "external_id": "cwe-89"
+      }
+    }
+  ],
+  "links": {}
+}

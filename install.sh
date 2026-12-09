@@ -514,6 +514,7 @@ main() {
   case ",$PLATFORMS," in *,claude-code,*)  install_claude_code ;; esac
   case ",$PLATFORMS," in *,copilot,*)      install_copilot ;; esac
   check_hexstrike
+  pass "HackerOne API (optional): run core/scripts/setup-hackerone-credentials.py once in your own terminal; agents then load credentials automatically (never via chat)"
 
   # Rebuild the manifest atomically: a run describes the install as it now is,
   # rather than appending a fresh copy of every entry on each invocation.

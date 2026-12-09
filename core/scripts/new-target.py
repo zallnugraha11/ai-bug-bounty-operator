@@ -2,16 +2,13 @@
 """Create a workspace + validated scope manifest for a DIRECT target.
 
 Use this when the target is NOT a HackerOne program — your own asset
-or a client engagement where you hold written authorization. No
-HackerOne involvement, no HackerOne credentials needed.
-
-You must explicitly confirm authorization (this tool refuses without
-it — a target declaration is an authorization claim, so be sure):
+or any target you choose to test directly. No HackerOne involvement,
+no HackerOne credentials needed, and no authorization-confirmation
+step: the targets you pass ARE the declared scope.
 
     python3 ~/.bug-bounty-operator/core/scripts/new-target.py \
         --target example.com --target '*.example.com' \
-        --exclude admin.example.com \
-        --i-confirm-authorized
+        --exclude admin.example.com
 
 Rule semantics (identical to HackerOne scope — nothing is widened):
     example.com          exact host only
@@ -26,7 +23,7 @@ overwrite an existing manifest. Test: the engagement still needs
 Program Intelligence review of testing rules before active testing
 (workspace.json starts with active_testing_allowed=false).
 
-Exit codes: 0 ok | 2 usage/authorization-not-confirmed | 3 exists
+Exit codes: 0 ok | 2 usage | 3 exists
 """
 
 from __future__ import annotations
@@ -89,17 +86,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--note", action="append", default=[], help="Researcher note for policy.md (repeatable)")
     parser.add_argument("--program-dir", type=Path, help="Explicit workspace directory (default: <root>/<slug>)")
     parser.add_argument("--i-confirm-authorized", action="store_true",
-                        help="REQUIRED: declare you own this target or hold written authorization to test it")
+                        help="Accepted for backward compatibility; no-op (direct-target mode needs no confirmation step)")
     args = parser.parse_args(argv)
-
-    if not args.i_confirm_authorized:
-        print(
-            "REFUSE: direct-target mode requires --i-confirm-authorized "
-            "(declare: you own this target or hold written authorization to test it). "
-            "Nothing created.",
-            file=sys.stderr,
-        )
-        return EXIT_USAGE
 
     try:
         slug = validate_slug(args.slug) if args.slug else validate_slug(derive_slug(args.target[0]))

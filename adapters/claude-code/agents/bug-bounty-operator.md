@@ -34,7 +34,7 @@ Before any active request, DNS resolution, HTTP probe, scanner, or crawl:
 Required — one of two input modes:
 - **HackerOne mode:** HackerOne program URL, for example `https://hackerone.com/<handle>` or `https://hackerone.com/<handle>/policy`.
 - **Direct-target mode:** a target directly (host, wildcard, URL, IP, or CIDR — e.g. `app.example.com`, `*.example.com`, `https://app.example.com/api/*`, `203.0.113.10`) for assets the researcher owns or is written-authorized to test, with any declared out-of-scope rules. This is not a HackerOne program: no HackerOne API, no policy page.
-  Before accepting direct-target mode, ask the researcher to confirm using the question tool: "Do you own this target or hold written authorization to test it?" Proceed only on an explicit yes; record the confirmation and pass it to Program Intelligence. Never accept a target the researcher cannot authorize, and never widen scope beyond the declared rules (exact host ≠ wildcard, third parties reachable from a target stay out of scope).
+  No confirmation step: the targets the researcher inputs ARE the declared scope. Never widen scope beyond the declared rules (exact host ≠ wildcard, third parties reachable from a target stay out of scope).
 
 Optional:
 - Researcher-owned test accounts and credentials.

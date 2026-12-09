@@ -1,14 +1,13 @@
 """Declared-scope (direct target) support.
 
-For targets that are NOT HackerOne programs — the researcher's own
-assets or client engagements with written authorization — the operator
-creates the same validated scope workspace from an explicit
-researcher declaration instead of a HackerOne policy.
+For targets that are NOT HackerOne programs — any target the
+researcher chooses to test directly — the operator creates the same
+validated scope workspace from the explicit target rules the
+researcher inputs, instead of a HackerOne policy. There is no
+authorization-confirmation step: passing the targets is the
+declaration.
 
-Fail-closed contract:
-  * The caller MUST pass ``confirmed=True`` (the CLI requires the
-    ``--i-confirm-authorized`` flag). Without an explicit declaration
-    of ownership / written authorization, nothing is created.
+Contract:
   * Rule semantics are identical to API-derived scope: an exact
     ``example.com`` authorizes only the apex, ``*.example.com`` only
     subdomains, URL rules keep their path, IPs/CIDRs stay networks.
@@ -122,12 +121,12 @@ def render_policy_markdown(
         "",
         "- Mode: direct target (NOT a HackerOne program)",
         f"- Declared: {retrieved_at}",
-        "- Authorization basis: researcher-declared ownership / written authorization",
+        "- Authorization basis: operator-declared direct target",
         "",
-        "> The researcher states they own the listed targets or hold written",
-        "> authorization to test them. This file is the scope authority for",
-        "> this engagement. Assets NOT listed here — including third-party",
-        "> services reachable from listed targets — are out of scope.",
+        "> The listed targets were input directly by the operator. This file",
+        "> is the scope authority for this engagement. Assets NOT listed here",
+        "> — including third-party services reachable from listed targets —",
+        "> are out of scope.",
         "",
         "## Declared in-scope targets",
         "",
@@ -159,7 +158,7 @@ def build_direct_manifest(
     notes: list[str] | None = None,
     now: datetime | None = None,
 ) -> tuple[dict[str, Any], str]:
-    """Build (manifest, policy_text). Caller must enforce confirmation."""
+    """Build (manifest, policy_text) from the declared target rules."""
     slug = validate_slug(slug)
     clean_targets = [t.strip() for t in targets if t and t.strip()]
     if not clean_targets:
@@ -237,8 +236,8 @@ def build_direct_manifest(
         "sources": ["declared-by-operator (direct target; no HackerOne program involved)"],
         "declared_scope": {
             "source": "operator-declared",
-            "authorization_basis": "ownership_or_written_authorization_declared_by_researcher",
-            "confirmed_at": retrieved_iso,
+            "authorization_basis": "operator_declared_target",
+            "declared_at": retrieved_iso,
             "hackerone_program": False,
         },
     }

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Direct-target (declared scope) tests. No network, no HackerOne.
 
-Covers: authorization-confirmation gate (refuses without it), rule-type
-inference without widening, manifest + workspace artifacts, schema
-validity, real scope-gate behaviour (exact vs wildcard vs exclusion
-vs URL path), and refusal to overwrite an existing manifest.
+Covers: no-confirmation direct creation (legacy flag is a no-op),
+rule-type inference without widening, manifest + workspace artifacts,
+schema validity, real scope-gate behaviour (exact vs wildcard vs
+exclusion vs URL path), and refusal to overwrite an existing manifest.
 
 Exit 0 when every case passes.
 """
@@ -81,23 +81,26 @@ def test_type_inference() -> None:
           "slug derivation: URL reduced to host slug")
 
 
-def test_confirmation_gate_and_overwrite() -> None:
+def test_no_confirmation_and_overwrite_refusal() -> None:
     with tempfile.TemporaryDirectory() as tmp:
         program_dir = Path(tmp) / "demo"
-        refused = run_cli("--slug", "demo", "--target", "example.com",
-                          program_dir=program_dir)
-        check(refused.returncode == 2 and "REFUSE" in refused.stderr,
-              "gate: refuses without --i-confirm-authorized", refused.stderr[:200])
-        check(not (program_dir / "scope" / "program-intelligence.json").exists(),
-              "gate: nothing created when unconfirmed")
-
+        # No confirmation flag / step: inputting the target is enough.
         created = run_cli("--slug", "demo", "--target", "example.com",
-                          "--i-confirm-authorized", program_dir=program_dir)
-        check(created.returncode == 0, "gate: confirmed creation succeeds", created.stderr[:200])
+                          program_dir=program_dir)
+        check(created.returncode == 0, "direct: creation succeeds with no confirmation flag",
+              created.stderr[:200])
+        check((program_dir / "scope" / "program-intelligence.json").is_file(),
+              "direct: manifest created directly from input target")
         manifest_before = (program_dir / "scope" / "program-intelligence.json").read_text(encoding="utf-8")
 
+        # Legacy --i-confirm-authorized is accepted as a no-op for compatibility.
+        legacy_dir = Path(tmp) / "legacy"
+        legacy = run_cli("--slug", "legacy", "--target", "example.com",
+                         "--i-confirm-authorized", program_dir=legacy_dir)
+        check(legacy.returncode == 0, "direct: legacy --i-confirm-authorized flag accepted as no-op")
+
         again = run_cli("--slug", "demo", "--target", "other.example.com",
-                        "--i-confirm-authorized", program_dir=program_dir)
+                        program_dir=program_dir)
         check(again.returncode == 3, "gate: second run refuses to overwrite (exit 3)")
         check((program_dir / "scope" / "program-intelligence.json").read_text(encoding="utf-8") == manifest_before,
               "gate: existing manifest untouched after refused overwrite")
@@ -113,7 +116,6 @@ def test_manifest_and_scope_gate() -> None:
             "--target", "https://api.example.com/v1/*",
             "--exclude", "admin.example.com",
             "--note", "Staging is owned by the same team",
-            "--i-confirm-authorized",
             program_dir=program_dir,
         )
         check(created.returncode == 0, "workspace: created with confirmation", created.stderr[:300])
@@ -136,6 +138,8 @@ def test_manifest_and_scope_gate() -> None:
         policy = (program_dir / "scope" / "policy.md").read_text(encoding="utf-8")
         check("NOT a HackerOne program" in policy and "Staging is owned" in policy,
               "policy.md: declares direct-target basis + researcher notes")
+        check("written authorization" not in policy,
+              "policy.md: no ownership/authorization confirmation wording remains")
         check((program_dir / "workspace.json").is_file(), "workspace: workspace.json scaffolded")
         check(json.loads((program_dir / "workspace.json").read_text(encoding="utf-8"))["active_testing_allowed"] is False,
               "workspace: active testing starts disabled until review")
@@ -143,7 +147,7 @@ def test_manifest_and_scope_gate() -> None:
         # A workspace built only from the apex must NOT authorize subdomains.
         apex_only = Path(tmp) / "apex"
         run_cli("--slug", "apex", "--target", "example.com",
-                "--i-confirm-authorized", program_dir=apex_only)
+                program_dir=apex_only)
         check(gate(apex_only, "https://example.com/") == 0, "gate: apex allowed by apex rule")
         check(gate(apex_only, "https://www.example.com/") == 1,
               "gate: subdomain NOT widened from apex rule (fail closed)")
@@ -175,7 +179,7 @@ def test_manifest_and_scope_gate() -> None:
 
 def main() -> int:
     test_type_inference()
-    test_confirmation_gate_and_overwrite()
+    test_no_confirmation_and_overwrite_refusal()
     test_manifest_and_scope_gate()
     print(f"\nRESULT  passed={PASS} failed={FAIL}")
     return 1 if FAIL else 0

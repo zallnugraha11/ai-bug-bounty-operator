@@ -44,11 +44,9 @@ scope gate and the validation gate are mandatory.
 **Two input modes.** Phase 0 accepts either a HackerOne program URL
 (HackerOne mode below) or a **direct target** — a host, wildcard, URL,
 IP, or CIDR the researcher inputs directly for their own asset or
-client engagement (direct-target mode). Direct-target mode requires
-the orchestrator to obtain an explicit authorization confirmation
-(ownership / written authorization) via the question tool before
-Program Intelligence runs; Program Intelligence then scaffolds the
-workspace with `new-target.py --i-confirm-authorized`, producing the
+client engagement (direct-target mode). No confirmation step:
+Program Intelligence scaffolds the workspace with `new-target.py`
+using the input rules, producing the
 same `scope/*` artifacts (declared `policy.md`, validated manifest,
 conservative defaults, `confidence: medium`) with no HackerOne
 involvement. Scope semantics and the scope gate are identical in both

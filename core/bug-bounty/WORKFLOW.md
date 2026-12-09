@@ -44,9 +44,8 @@ scope gate and the validation gate are mandatory.
 Two input modes reach this phase. **HackerOne mode** (program URL) is
 the flow below. **Direct-target mode**: the researcher inputs a target
 directly (host / `*.wildcard` / URL / IP / CIDR) for their own asset or
-written-authorized engagement; the orchestrator first records an
-explicit authorization confirmation, then Program Intelligence runs
-`new-target.py ... --i-confirm-authorized`, which scaffolds the same
+written-authorized engagement; Program Intelligence runs
+`new-target.py` with the input rules (no confirmation step), which scaffolds the same
 `scope/*` artifacts from the declaration (no HackerOne API/page,
 conservative defaults, never widened rules). Everything after Phase 1
 is identical — recon, testing, and validation gate on the same manifest.

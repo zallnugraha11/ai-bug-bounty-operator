@@ -19,6 +19,7 @@ run() { # run <label> <command...>
 run "shared engines"      python3 -I "$REPO_ROOT/tests/engine/test_engines.py"
 run "scope enforcement"   python3 -I "$REPO_ROOT/tests/scope/test_scope.py"
 run "hackerone api"       python3 -I "$REPO_ROOT/tests/hackerone/test_hackerone_api.py"
+run "direct target"       python3 -I "$REPO_ROOT/tests/target/test_direct_target.py"
 run "integration"         python3 -I "$REPO_ROOT/tests/integration/test_workflow.py"
 run "docs and CI"         python3 -I "$REPO_ROOT/tests/integration/test_docs.py"
 run "adapters"            bash "$REPO_ROOT/tests/adapters/test_adapters.sh"

@@ -62,6 +62,10 @@ terminal's native format, so a hunt runs under the same rules everywhere.
 opencode --agent bug-bounty-operator
 > Run the full authorized workflow for https://hackerone.com/<program-handle>
 
+# …or for your own / client target (no HackerOne program involved).
+# Give the target directly and confirm you own it / are written-authorized:
+> Run the workflow for my direct target: app.example.com (wildcard *.example.com in scope, exclude admin.example.com)
+
 # Claude Code (inside the program workspace)
 claude
 > Run the full authorized workflow for https://hackerone.com/<program-handle>

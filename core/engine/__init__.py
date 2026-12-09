@@ -3,6 +3,7 @@
 Used by CLI helpers in ``core/scripts`` and by agents through those helpers.
 """
 
+from .direct_target import build_direct_manifest, derive_slug, write_direct_workspace
 from .hackerone_client import HackerOneClient
 from .hackerone_models import (
     NormalizedAsset,
@@ -27,6 +28,9 @@ from .rate_budget import RateBudgetController, RateBudgetDecision
 __all__ = [
     "AdaptiveHypothesisEngine",
     "HackerOneClient",
+    "build_direct_manifest",
+    "derive_slug",
+    "write_direct_workspace",
     "NormalizedAsset",
     "NormalizedProgram",
     "ProofValidationEngine",

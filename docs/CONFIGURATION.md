@@ -38,6 +38,23 @@ Create one with:
 ~/.bug-bounty-operator/core/scripts/new-program.sh <program-slug>
 ```
 
+For a **direct target** (your own asset or a written-authorized engagement —
+not a HackerOne program), skip the policy hunt and declare the scope
+yourself; this scaffolds the workspace and writes a validated manifest:
+
+```bash
+~/.bug-bounty-operator/core/scripts/new-target.py \
+  --target app.example.com --target '*.example.com' \
+  --exclude admin.example.com --i-confirm-authorized
+```
+
+`--i-confirm-authorized` is required: only declare targets you own or are
+written-authorized to test. Rules keep strict semantics (`app.example.com`
+is the exact host only, `*.example.com` subdomains only), conservative
+testing defaults apply, and the normal agent flow + scope gate work
+unchanged. Or simply give the orchestrator the target instead of a
+HackerOne URL and confirm authorization when asked.
+
 Each program is isolated. Results from different programs are never mixed, and
 the whole workspace tree is gitignored so engagement data cannot be committed.
 
